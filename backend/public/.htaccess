@@ -1,0 +1,19 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Base path - à adapter selon ton serveur
+    RewriteBase /location_voitures/backend/public/
+    
+    # Ne pas traiter les fichiers réels
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Rediriger tout vers index.php
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Sécurité - Empêcher l'accès aux fichiers sensibles
+<FilesMatch "(\.env|\.git|composer\.json)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

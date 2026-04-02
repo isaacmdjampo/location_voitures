@@ -1,0 +1,20 @@
+{
+  "name": "location-voitures/backend",
+  "description": "API Backend pour LocationVoitures",
+  "type": "project",
+  "require": {
+    "php": ">=7.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    },
+    "files": [
+      "src/utils/helpers.php"
+    ]
+  },
+  "scripts": {
+    "start": "php -S localhost:3000 -t public",
+    "test": "echo \"Tests à implémenter\""
+  }
+}
