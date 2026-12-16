@@ -57,17 +57,6 @@ const sousTitre = computed(() => {
 .resa__lien:hover .resa__fleche { transform: translateX(4px); }
 .resa--rouge .resa__photo img, .resa--gris .resa__photo img { filter: grayscale(0.7); opacity: 0.8; }
 
-.pastille { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; }
-.pastille::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
-.pastille--vert { background: color-mix(in oklch, oklch(0.7 0.16 150) 18%, transparent); color: oklch(0.72 0.16 150); }
-.pastille--ambre { background: color-mix(in oklch, var(--accent) 20%, transparent); color: var(--accent-text); }
-.pastille--bleu { background: color-mix(in oklch, oklch(0.7 0.13 240) 18%, transparent); color: oklch(0.72 0.13 240); }
-.pastille--rouge { background: color-mix(in oklch, oklch(0.65 0.19 25) 16%, transparent); color: oklch(0.7 0.17 25); }
-.pastille--gris { background: var(--surface-2); color: var(--muted); }
-:root[data-theme="light"] .pastille--vert { color: oklch(0.45 0.14 150); }
-:root[data-theme="light"] .pastille--bleu { color: oklch(0.45 0.13 240); }
-:root[data-theme="light"] .pastille--rouge { color: oklch(0.5 0.19 25); }
-
 @media (max-width: 640px) {
   .resa__lien { grid-template-columns: 88px 1fr; }
   .resa__droite { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; justify-items: start; padding-top: 0.6rem; border-top: 1px solid var(--line); }

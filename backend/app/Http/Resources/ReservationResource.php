@@ -82,7 +82,7 @@ class ReservationResource extends JsonResource
                 ->map(fn ($p) => [
                     'reference' => $p->reference,
                     'methode' => $p->methode,
-                    'methode_libelle' => MethodePaiement::tryFrom($p->methode)?->libelle() ?? $p->methode,
+                    'methode_libelle' => MethodePaiement::libelleDe($p->methode),
                     'montant' => $p->montant,
                     'statut' => $p->statut,
                     'paye_le' => $p->paye_le?->toIso8601String(),

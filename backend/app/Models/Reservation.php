@@ -26,6 +26,7 @@ class Reservation extends Model
         'total_chauffeur', 'frais_livraison', 'frais_retour', 'remise_promo', 'total', 'caution', 'km_inclus', 'devise', 'expire_le',
         'statut', 'statut_paiement', 'notes_client', 'notes_internes', 'motif_annulation',
         'confirmee_le', 'annulee_le', 'prise_en_charge_le', 'restituee_le',
+        'km_depart', 'km_retour', 'carburant_depart', 'carburant_retour', 'remarques_depart', 'remarques_retour',
     ];
 
     /** Motif posé quand une réservation non payée est annulée à l'échéance (elle reste payable si la voiture est libre). */

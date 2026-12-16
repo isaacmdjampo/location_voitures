@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\ReservationController as AdminReservation;
+use App\Http\Controllers\Api\Admin\TableauDeBordController as AdminTableauDeBord;
 use App\Http\Controllers\Api\AgenceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CompteController;
@@ -82,4 +84,14 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/session', fn (Request $request) => response()->json([
         'admin' => $request->user()->only(['id', 'prenom', 'nom', 'email']),
     ]));
+
+    Route::get('/tableau-de-bord', AdminTableauDeBord::class);
+
+    Route::get('/reservations', [AdminReservation::class, 'index']);
+    Route::get('/reservations/{reference}', [AdminReservation::class, 'show']);
+    Route::post('/reservations/{reference}/demarrer', [AdminReservation::class, 'demarrer']);
+    Route::post('/reservations/{reference}/terminer', [AdminReservation::class, 'terminer']);
+    Route::post('/reservations/{reference}/encaisser', [AdminReservation::class, 'encaisser']);
+    Route::post('/reservations/{reference}/annuler', [AdminReservation::class, 'annuler']);
+    Route::put('/reservations/{reference}/notes', [AdminReservation::class, 'notes']);
 });

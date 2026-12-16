@@ -18,25 +18,38 @@ use Illuminate\Validation\ValidationException;
  *   - payée, jusqu'à N heures avant le départ (annulation_gratuite_heures) : remboursement intégral ;
  *   - payée, plus tard : une retenue de X % du total (frais_annulation_tardive_pourcentage), le reste est remboursé ;
  *   - une fois le départ passé : impossible en ligne, il faut contacter l'agence.
+ *
+ * L'agence peut aussi annuler (client absent, véhicule immobilisé…) : avec remboursement intégral, ou sans
+ * remboursement (client absent au départ), y compris après l'heure de départ tant que la location n'a pas commencé.
  */
 class AnnulationService
 {
     public const MOTIF_CLIENT = 'Annulée par le client.';
 
+    public const MOTIF_AGENCE = 'Annulée par l\'agence.';
+
     public function __construct(private Passerelle $passerelle, private EmailsReservation $emails) {}
 
     /** Ce que coûterait une annulation maintenant (affiché avant de confirmer). */
-    public function conditions(Reservation $reservation): array
+    /**
+     * @param  bool|null  $agenceRembourse  null = annulation par le client ; true/false = par l'agence, avec ou sans remboursement
+     */
+    public function conditions(Reservation $reservation, ?bool $agenceRembourse = null): array
     {
         $heures = (int) Parametre::valeur('annulation_gratuite_heures', 48);
         $limite = $reservation->debut->copy()->subHours($heures);
         $paye = $reservation->statut_paiement === StatutPaiement::Paye ? $this->montantPaye($reservation) : 0;
-        $gratuite = $paye === 0 || now()->lte($limite);
-        $frais = $gratuite ? 0 : min($paye, (int) round($reservation->total * (int) Parametre::valeur('frais_annulation_tardive_pourcentage', 20) / 100));
+        $gratuite = $paye === 0 || ($agenceRembourse ?? now()->lte($limite));
+        $frais = match (true) {
+            $gratuite => 0,
+            $agenceRembourse === false => $paye,
+            default => min($paye, (int) round($reservation->total * (int) Parametre::valeur('frais_annulation_tardive_pourcentage', 20) / 100)),
+        };
+        $raison = $this->raisonImpossible($reservation, $agenceRembourse !== null);
 
         return [
-            'possible' => $this->raisonImpossible($reservation) === null,
-            'raison' => $this->raisonImpossible($reservation),
+            'possible' => $raison === null,
+            'raison' => $raison,
             'gratuite' => $gratuite,
             'limite_gratuite' => $limite->toIso8601String(),
             'montant_paye' => $paye,
@@ -45,14 +58,15 @@ class AnnulationService
         ];
     }
 
-    public function annuler(Reservation $reservation, ?string $motif = null): Reservation
+    public function annuler(Reservation $reservation, ?string $motif = null, ?bool $agenceRembourse = null): Reservation
     {
-        [$reservation, $erreur, $conditions] = DB::transaction(function () use ($reservation, $motif) {
+        $parAgence = $agenceRembourse !== null;
+        [$reservation, $erreur, $conditions] = DB::transaction(function () use ($reservation, $motif, $agenceRembourse, $parAgence) {
             $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
-            if ($raison = $this->raisonImpossible($r)) {
+            if ($raison = $this->raisonImpossible($r, $parAgence)) {
                 return [$r, $raison, null];
             }
-            $conditions = $this->conditions($r);
+            $conditions = $this->conditions($r, $agenceRembourse);
 
             // Remboursement : du paiement le plus récent au plus ancien, jusqu'au montant dû.
             $reste = $conditions['remboursement'];
@@ -83,7 +97,7 @@ class AnnulationService
                 },
                 'annulee_le' => now(),
                 'expire_le' => null,
-                'motif_annulation' => $motif ? self::MOTIF_CLIENT.' '.mb_substr(trim($motif), 0, 180) : self::MOTIF_CLIENT,
+                'motif_annulation' => trim(($parAgence ? self::MOTIF_AGENCE : self::MOTIF_CLIENT).' '.mb_substr(trim((string) $motif), 0, 180)),
             ]);
 
             // Le code promo utilisé redevient disponible.
@@ -98,19 +112,19 @@ class AnnulationService
             throw ValidationException::withMessages(['annulation' => $erreur]);
         }
 
-        $this->emails->envoyer($reservation, new ReservationAnnulee($reservation, $conditions));
+        $this->emails->envoyer($reservation, new ReservationAnnulee($reservation, $conditions + ['agence' => $parAgence, 'motif' => $motif]));
 
         return $reservation;
     }
 
-    private function raisonImpossible(Reservation $r): ?string
+    private function raisonImpossible(Reservation $r, bool $parAgence = false): ?string
     {
         return match (true) {
             $r->statut === StatutReservation::Annulee => 'Cette réservation est déjà annulée.',
             $r->statut === StatutReservation::Refusee => 'Cette réservation a été refusée par l\'agence.',
             $r->statut === StatutReservation::EnCours => 'La location a commencé : contactez l\'agence pour la modifier.',
             $r->statut === StatutReservation::Terminee => 'Cette location est terminée.',
-            $r->debut->isPast() => 'L\'heure de départ est passée : contactez l\'agence.',
+            ! $parAgence && $r->debut->isPast() => 'L\'heure de départ est passée : contactez l\'agence.',
             default => null,
         };
     }

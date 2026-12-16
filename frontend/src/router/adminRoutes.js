@@ -1,10 +1,4 @@
 // frontend/src/router/adminRoutes.js
-import AdminDashboard from "../pages/admin/AdminDashboard.vue";
-import AdminCars from "../pages/admin/AdminCars.vue";
-import AdminAddCar from "../pages/admin/AdminAddCar.vue";
-import AdminEditCar from "../pages/admin/AdminEditCar.vue";
-import AdminCarDetails from "../pages/admin/AdminCarDetails.vue";
-import AdminRequests from "../pages/admin/AdminRequests.vue";
 
 export default [
   {
@@ -16,41 +10,50 @@ export default [
   {
     path: "/admin",
     name: "AdminDashboard",
-    component: AdminDashboard,
+    component: () => import("../pages/admin/AdminDashboard.vue"),
     meta: { admin: true },
   },
   {
     path: "/admin/cars",
     name: "AdminCars",
-    component: AdminCars,
+    component: () => import("../pages/admin/AdminCars.vue"),
     meta: { admin: true },
   },
   {
     path: "/admin/cars/add",
     name: "AdminAddCar",
-    component: AdminAddCar,
+    component: () => import("../pages/admin/AdminAddCar.vue"),
     meta: { admin: true },
   },
   {
     path: "/admin/cars/:id/edit",
     name: "AdminEditCar",
-    component: AdminEditCar,
+    component: () => import("../pages/admin/AdminEditCar.vue"),
     meta: { admin: true },
     props: true,
   },
   {
     path: "/admin/cars/:id",
     name: "AdminCarDetails",
-    component: AdminCarDetails,
+    component: () => import("../pages/admin/AdminCarDetails.vue"),
     meta: { admin: true },
     props: true,
   },
   {
-    path: "/admin/requests",
-    name: "AdminRequests",
-    component: AdminRequests,
-    meta: { admin: true },
+    path: "/admin/reservations",
+    name: "AdminReservations",
+    component: () => import("../pages/admin/AdminReservations.vue"),
+    meta: { admin: true, titre: "Réservations" },
   },
+  {
+    path: "/admin/reservations/:reference",
+    name: "AdminReservation",
+    component: () => import("../pages/admin/AdminReservation.vue"),
+    meta: { admin: true, titre: "Réservation" },
+    props: true,
+  },
+  // Ancienne page « Demandes » remplacée par la gestion des réservations.
+  { path: "/admin/requests", redirect: { name: "AdminReservations" } },
   {
     path: "/admin/messages",
     name: "AdminMessages",

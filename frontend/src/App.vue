@@ -1,5 +1,5 @@
 <template>
-  <div class="app-shell flex min-h-screen flex-col" :class="isPublicTheme ? 'site-theme' : 'bg-brand-50 text-brand-900'">
+  <div class="app-shell site-theme flex min-h-screen flex-col" :class="{ 'is-admin': isAdmin }">
     <template v-if="!isAdmin">
       <SitePreloader />
       <CustomCursor />
@@ -51,12 +51,7 @@
       </div>
     </div>
 
-    <header v-else class="relative z-50 border-b border-blue-800 bg-brand-900 text-white shadow-lg shadow-blue-200">
-      <nav class="mx-auto flex min-h-20 w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Navigation administration">
-        <router-link to="/admin" class="flex items-center gap-3 text-xl font-black"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-700">L</span><span>Locavia <span class="text-blue-200">Admin</span></span></router-link>
-        <div class="flex items-center gap-1 text-sm font-bold text-blue-100 sm:gap-3"><router-link to="/admin" class="rounded-lg px-3 py-2 hover:bg-brand-800">Dashboard</router-link><router-link to="/admin/cars" class="rounded-lg px-3 py-2 hover:bg-brand-800">Véhicules</router-link><router-link to="/admin/requests" class="rounded-lg px-3 py-2 hover:bg-brand-800">Demandes</router-link><router-link to="/admin/messages" class="rounded-lg px-3 py-2 hover:bg-brand-800">Messages</router-link><router-link to="/" class="rounded-lg border border-blue-300 px-3 py-2 text-white hover:bg-brand-800">Voir le site</router-link><button class="rounded-lg border border-blue-300 px-3 py-2 text-white hover:bg-brand-800" @click="logout">Déconnexion</button></div>
-      </nav>
-    </header>
+    <AdminBarre v-else @deconnexion="logout" />
 
     <main ref="main" class="flex-1" :class="mainPadding">
       <router-view v-slot="{ Component, route }">
@@ -112,6 +107,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router";
 import SitePreloader from "./components/motion/SitePreloader.vue";
 import CustomCursor from "./components/motion/CustomCursor.vue";
+import AdminBarre from "./components/admin/AdminBarre.vue";
 import { theme, toggleTheme } from "./theme";
 import { useAuthStore } from "./stores/auth";
 import { changerDevise, devise, deviseParDefaut } from "./utils/format";
@@ -147,9 +143,8 @@ const auth = useAuthStore();
 auth.charger(); // vérifie la session en arrière-plan (icône du compte dans le header)
 watch(() => auth.user?.devise, deviseParDefaut, { immediate: true });
 const isAdmin = computed(() => route.path.startsWith("/admin") && route.name !== "AdminLogin");
-const isPublicTheme = computed(() => !route.path.startsWith("/admin"));
 const mainPadding = computed(() => {
-  if (isAdmin.value) return "pt-6 sm:pt-8";
+  if (isAdmin.value) return "admin-main";
   return route.name === "Accueil" ? "" : "pt-28 sm:pt-32";
 });
 

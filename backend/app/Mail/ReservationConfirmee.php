@@ -22,7 +22,7 @@ class ReservationConfirmee extends MessageReservation
         $paiement = $r->paiements->where('statut', 'reussi')->sortByDesc('paye_le')->first();
         $lignesPaiement = [];
         if ($paiement) {
-            $methode = MethodePaiement::tryFrom($paiement->methode)?->libelle() ?? $paiement->methode;
+            $methode = MethodePaiement::libelleDe($paiement->methode);
             $lignesPaiement[] = Format::prix($paiement->montant)." payés par {$methode} le ".Format::dateHeure($paiement->paye_le).'.';
             $lignesPaiement[] = "Reçu n° {$paiement->reference}.";
         }

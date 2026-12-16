@@ -15,5 +15,10 @@ class DatabaseSeeder extends Seeder
             TarificationSeeder::class,
             DemoSeeder::class,
         ]);
+
+        // Activité fictive pour le tableau de bord : en local seulement (jamais en test ni en production).
+        if (app()->environment('local')) {
+            $this->call(ActiviteDemoSeeder::class);
+        }
     }
 }

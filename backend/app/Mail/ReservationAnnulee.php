@@ -24,6 +24,7 @@ class ReservationAnnulee extends MessageReservation
         $c = $this->conditions ?? ['montant_paye' => 0, 'frais' => 0, 'remboursement' => 0];
         $lignes = match (true) {
             $c['montant_paye'] === 0 => ['Aucun paiement n\'avait été effectué : vous ne devez rien.'],
+            $c['remboursement'] === 0 => ['Le montant payé ('.Format::prix($c['montant_paye']).') n\'est pas remboursé, conformément à nos conditions.'],
             $c['frais'] === 0 => ['Remboursement intégral : '.Format::prix($c['remboursement']).', sur le moyen de paiement utilisé, sous 3 à 7 jours ouvrés.'],
             default => [
                 'Annulation tardive : '.Format::prix($c['frais']).' sont retenus, selon nos conditions.',
@@ -35,7 +36,12 @@ class ReservationAnnulee extends MessageReservation
             'preheader' => 'Votre annulation est bien prise en compte.',
             'eyebrow' => 'Annulation',
             'titre' => 'Votre réservation est annulée',
-            'intro' => [
+            'intro' => ($c['agence'] ?? false) ? array_values(array_filter([
+                "Bonjour {$this->prenom()},",
+                "Votre réservation {$this->r()->reference} ({$this->vehicule()}, ".Format::dateCourte($this->r()->debut).') a été annulée par notre agence.',
+                ! empty($c['motif']) ? "Motif : {$c['motif']}" : null,
+                'Nous sommes désolés pour ce contretemps. Pour toute question, répondez simplement à cet e-mail.',
+            ])) : [
                 "Bonjour {$this->prenom()},",
                 "Nous confirmons l'annulation de votre réservation {$this->r()->reference} ({$this->vehicule()}, ".Format::dateCourte($this->r()->debut).'). Nous espérons vous revoir bientôt !',
             ],

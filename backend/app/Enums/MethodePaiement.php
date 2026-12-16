@@ -56,4 +56,13 @@ enum MethodePaiement: string
             self::Carte => 'carte',
         };
     }
+
+    /** Encaissements au comptoir de l'agence (hors paiement en ligne). */
+    public const AU_COMPTOIR = ['especes' => 'Espèces', 'tpe' => 'Carte bancaire (TPE agence)', 'mobile_money_agence' => 'Mobile Money (agence)'];
+
+    /** Libellé de n'importe quelle méthode enregistrée, en ligne ou au comptoir. */
+    public static function libelleDe(?string $methode): string
+    {
+        return self::tryFrom((string) $methode)?->libelle() ?? self::AU_COMPTOIR[$methode] ?? (string) $methode;
+    }
 }

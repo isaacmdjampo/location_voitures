@@ -1,0 +1,49 @@
+/* Briques communes de l'espace agence (tableau de bord, réservations). */
+.adm { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.2rem, 2.4vw, 1.8rem); width: min(1320px, 100%); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2.4rem) 4rem; }
+.adm-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.adm-tete__titre { font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.02; letter-spacing: -0.03em; }
+.adm-kicker { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+.adm-carte { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.adm-carte__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+.adm-carte__titre { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -0.01em; }
+.adm-lien { color: var(--accent-text); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.adm-lien:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.adm-recherche { position: relative; display: flex; align-items: center; min-width: min(360px, 100%); }
+.adm-recherche svg { position: absolute; left: 0.9rem; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.adm-recherche input { width: 100%; min-height: 46px; padding: 0 1rem 0 2.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+.adm-recherche input::placeholder { color: var(--muted); }
+.adm-recherche input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.adm-vide { padding: 1rem; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 0.9rem; }
+.adm-squelette { border-radius: 22px; background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); background-size: 200% 100%; animation: adm-shimmer 1.2s linear infinite; }
+@keyframes adm-shimmer { to { background-position: -200% 0; } }
+
+/* Pastille « en retard » : prioritaire sur l'état normal */
+.pastille--retard { background: color-mix(in oklch, oklch(0.65 0.19 25) 22%, transparent); color: oklch(0.72 0.17 25); }
+:root[data-theme="light"] .pastille--retard { color: oklch(0.48 0.19 25); }
+
+/* Petit bouton de l'espace agence (plus compact que .btn du site) */
+.adm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 42px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.9rem; font-weight: 700; white-space: nowrap; color: var(--text); transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+.adm-btn:hover:not(:disabled) { border-color: var(--text); }
+.adm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.adm-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.adm-btn--plein { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.adm-btn--plein:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 85%, white); }
+.adm-btn--danger { border-color: color-mix(in oklch, oklch(0.65 0.19 25) 55%, transparent); color: oklch(0.72 0.17 25); }
+.adm-btn--danger:hover:not(:disabled) { border-color: oklch(0.65 0.19 25); background: color-mix(in oklch, oklch(0.65 0.19 25) 12%, transparent); }
+:root[data-theme="light"] .adm-btn--danger { color: oklch(0.5 0.19 25); }
+
+/* Message de confirmation éphémère */
+.adm-toast { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 90; display: flex; align-items: center; gap: 0.6rem; max-width: min(420px, calc(100% - 2.4rem)); padding: 0.85rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); box-shadow: 0 20px 60px oklch(0 0 0 / 0.35); font-weight: 600; }
+.adm-toast::before { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.8rem; content: "✓"; }
+.adm-toast-enter-active, .adm-toast-leave-active { transition: opacity 250ms ease, transform 350ms var(--ease-out); }
+.adm-toast-enter-from, .adm-toast-leave-to { opacity: 0; transform: translateY(12px); }
+@media (max-width: 1023px) { .adm-toast { right: 0.8rem; bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-squelette { animation: none; }
+  .adm-toast-enter-active, .adm-toast-leave-active { transition: opacity 150ms ease; }
+  .adm-toast-enter-from, .adm-toast-leave-to { transform: none; }
+}
