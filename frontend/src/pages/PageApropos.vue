@@ -1,391 +1,51 @@
 <template>
-  <div class="max-w-6xl mx-auto py-8 px-4">
-    <!-- Hero Section -->
-    <section class="text-center mb-16">
-      <h1 class="text-4xl md:text-5xl font-bold text-blue-700 mb-4">
-        À propos de nous
-      </h1>
-      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
-        Votre partenaire de confiance pour la location de véhicules depuis plus
-        de 10 ans
+  <div class="about" data-motion="manual">
+    <section class="about__hero">
+      <p class="eyebrow" data-reveal>L'histoire de Locavia</p>
+      <h1 data-split-now>La route commence<br />par la <em class="font-serif-accent">confiance.</em></h1>
+      <div class="about__hero-foot">
+        <p data-reveal>Nous imaginons une location de voitures plus claire, plus humaine et plus agréable — du premier clic au retour des clés.</p>
+        <router-link to="/vehicules" class="btn btn-primary" data-magnetic data-reveal>Découvrir la flotte <span class="btn-arrow" aria-hidden="true">→</span></router-link>
+      </div>
+    </section>
+
+    <!-- Image qui s'ouvre au scroll, avec parallax interne -->
+    <section class="about__visual" aria-hidden="true">
+      <div class="about__visual-frame" data-clip>
+        <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=2000&q=85" alt="" data-speed="0.95" />
+      </div>
+    </section>
+
+    <section class="about__mission">
+      <p class="eyebrow" data-reveal>(01) Notre mission</p>
+      <p class="about__mission-text" data-words>
+        Rendre la location automobile accessible, transparente et confortable pour chaque trajet : un déplacement professionnel, un week-end, ou un départ improvisé.
       </p>
     </section>
 
-    <!-- Notre Histoire -->
-    <section class="mb-16">
-      <div class="bg-white rounded-lg shadow-md p-8">
-        <h2 class="text-3xl font-bold text-blue-700 mb-6">
-          Notre Histoire
-        </h2>
-        <div class="grid md:grid-cols-2 gap-8 items-center">
-          <div>
-            <p class="text-gray-700 mb-4 leading-relaxed">
-              Fondée en 2014, notre entreprise de location de véhicules a
-              rapidement gagné la confiance de milliers de clients grâce à notre
-              engagement envers l'excellence et le service client.
-            </p>
-            <p class="text-gray-700 mb-4 leading-relaxed">
-              Nous avons commencé avec une petite flotte de véhicules et une
-              vision simple : rendre la location de voitures accessible,
-              transparente et sans tracas pour tous.
-            </p>
-            <p class="text-gray-700 leading-relaxed">
-              Aujourd'hui, nous sommes fiers d'offrir une large gamme de
-              véhicules modernes, de l'économique à la luxueuse, tous
-              méticuleusement entretenus et prêts à vous accompagner dans vos
-              déplacements.
-            </p>
-          </div>
-          <div class="bg-blue-50 rounded-lg p-6">
-            <h3 class="text-xl font-semibold text-blue-700 mb-4">
-              Notre Mission
-            </h3>
-            <p class="text-gray-700 leading-relaxed">
-              Offrir des solutions de mobilité flexibles et abordables, en
-              mettant toujours le client au centre de nos préoccupations. Nous
-              nous engageons à fournir un service de qualité supérieure, des
-              véhicules fiables et une expérience client exceptionnelle.
-            </p>
-          </div>
-        </div>
+    <section class="about__stats" aria-label="Locavia en chiffres">
+      <div v-for="stat in stats" :key="stat.label" data-reveal>
+        <strong><span :data-count="stat.value" :data-suffix="stat.suffix">{{ stat.value }}{{ stat.suffix }}</span></strong>
+        <span>{{ stat.label }}</span>
       </div>
     </section>
 
-    <!-- Nos Valeurs -->
-    <section class="mb-16">
-      <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
-        Nos Valeurs
-      </h2>
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="bg-white rounded-lg shadow-md p-6 text-center">
-          <div
-            class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"
-          >
-            <svg
-              class="w-8 h-8 text-blue-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-              />
-            </svg>
-          </div>
-          <h3 class="text-xl font-semibold text-blue-700 mb-3">Fiabilité</h3>
-          <p class="text-gray-600">
-            Tous nos véhicules sont régulièrement entretenus et vérifiés pour
-            garantir votre sécurité et votre tranquillité d'esprit.
-          </p>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6 text-center">
-          <div
-            class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"
-          >
-            <svg
-              class="w-8 h-8 text-blue-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-              />
-            </svg>
-          </div>
-          <h3 class="text-xl font-semibold text-blue-700 mb-3">
-            Service Client
-          </h3>
-          <p class="text-gray-600">
-            Notre équipe dévouée est disponible pour répondre à toutes vos
-            questions et vous accompagner à chaque étape de votre location.
-          </p>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6 text-center">
-          <div
-            class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"
-          >
-            <svg
-              class="w-8 h-8 text-blue-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <h3 class="text-xl font-semibold text-blue-700 mb-3">
-            Transparence
-          </h3>
-          <p class="text-gray-600">
-            Pas de frais cachés, pas de surprises. Nos tarifs sont clairs et
-            transparents dès le départ.
-          </p>
-        </div>
+    <section class="about__engagements">
+      <div class="about__engagements-head">
+        <p class="eyebrow" data-reveal>(02) Nos engagements</p>
+        <h2 data-split>Tout ce qui rend<br />l'expérience <em class="font-serif-accent">simple.</em></h2>
       </div>
+      <ol>
+        <li v-for="(engagement, index) in engagements" :key="engagement.title" data-reveal>
+          <span>{{ String(index + 1).padStart(2, "0") }}</span>
+          <h3>{{ engagement.title }}</h3>
+          <p>{{ engagement.text }}</p>
+        </li>
+      </ol>
     </section>
 
-    <!-- Pourquoi nous choisir -->
-    <section class="mb-16">
-      <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">
-        Pourquoi nous choisir ?
-      </h2>
-      <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-8">
-        <div class="grid md:grid-cols-2 gap-6">
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Large gamme de véhicules
-              </h3>
-              <p class="text-gray-700 text-sm">
-                De la citadine économique au SUV de luxe, nous avons le véhicule
-                qu'il vous faut.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Tarifs compétitifs
-              </h3>
-              <p class="text-gray-700 text-sm">
-                Des prix transparents avec des réductions attractives pour les
-                locations longue durée.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Réservation facile
-              </h3>
-              <p class="text-gray-700 text-sm">
-                Réservez en ligne en quelques clics, 24h/24 et 7j/7.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Support 24/7
-              </h3>
-              <p class="text-gray-700 text-sm">
-                Assistance disponible à tout moment pour votre tranquillité
-                d'esprit.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Options personnalisables
-              </h3>
-              <p class="text-gray-700 text-sm">
-                GPS, siège enfant, climatisation renforcée et bien plus encore
-                pour personnaliser votre location.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-4">
-            <div class="flex-shrink-0">
-              <div
-                class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center"
-              >
-                <svg
-                  class="w-6 h-6 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="font-semibold text-blue-700 mb-2">
-                Véhicules récents
-              </h3>
-              <p class="text-gray-700 text-sm">
-                Flotte régulièrement renouvelée avec des véhicules modernes et
-                bien entretenus.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Statistiques -->
-    <section class="mb-16">
-      <div class="bg-blue-600 text-white rounded-lg p-8">
-        <h2 class="text-3xl font-bold mb-8 text-center">
-          Nos Chiffres en 2024
-        </h2>
-        <div class="grid md:grid-cols-4 gap-6 text-center">
-          <div>
-            <div class="text-4xl font-bold mb-2">10+</div>
-            <div class="text-blue-100">Années d'expérience</div>
-          </div>
-          <div>
-            <div class="text-4xl font-bold mb-2">5000+</div>
-            <div class="text-blue-100">Clients satisfaits</div>
-          </div>
-          <div>
-            <div class="text-4xl font-bold mb-2">200+</div>
-            <div class="text-blue-100">Véhicules disponibles</div>
-          </div>
-          <div>
-            <div class="text-4xl font-bold mb-2">98%</div>
-            <div class="text-blue-100">Taux de satisfaction</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Call to Action -->
-    <section class="text-center">
-      <div class="bg-white rounded-lg shadow-md p-8">
-        <h2 class="text-3xl font-bold text-blue-700 mb-4">
-          Prêt à réserver votre véhicule ?
-        </h2>
-        <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
-          Découvrez notre large sélection de véhicules et trouvez celui qui
-          correspond parfaitement à vos besoins. Réservez dès maintenant et
-          profitez de nos tarifs avantageux !
-        </p>
-        <div class="flex gap-4 justify-center">
-          <router-link
-            to="/vehicules"
-            class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-          >
-            Voir nos véhicules
-          </router-link>
-          <router-link
-            to="/contact"
-            class="bg-white text-blue-600 border-2 border-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
-          >
-            Nous contacter
-          </router-link>
-        </div>
-      </div>
+    <section class="about__quote">
+      <blockquote data-split>« Vous choisissez la destination. Nous nous occupons de vous donner envie de prendre la route. »</blockquote>
     </section>
   </div>
 </template>
@@ -393,7 +53,106 @@
 <script>
 export default {
   name: "PageApropos",
+  data() {
+    return {
+      stats: [
+        { value: 10, suffix: "+", label: "ans d'expérience" },
+        { value: 5000, suffix: "+", label: "clients accompagnés" },
+        { value: 24, suffix: "/7", label: "assistance" },
+        { value: 98, suffix: "%", label: "de satisfaction" },
+      ],
+      engagements: [
+        { title: "Des véhicules suivis", text: "Chaque voiture est contrôlée et préparée avant chaque départ, pour rouler l'esprit serein." },
+        { title: "Des tarifs lisibles", text: "Le prix affiché est le prix payé. Les options et remises sont visibles avant votre demande." },
+        { title: "Un accompagnement humain", text: "Une équipe joignable avant, pendant et après votre location — sept jours sur sept." },
+      ],
+    };
+  },
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.about { color: var(--text); }
+.about h1, .about h2 { font-weight: 800; letter-spacing: -0.05em; }
+.about em { color: var(--accent-text); }
+
+.about__hero { padding: 0 var(--gutter); }
+.about__hero h1 { margin-top: 1.4rem; font-size: clamp(3rem, 9.5vw, 10rem); line-height: 0.9; }
+
+.about__hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+.about__hero-foot p { max-width: 34ch; color: var(--muted); font-size: 1.1rem; line-height: 1.6; }
+
+.about__visual { padding: clamp(56px, 7vw, 96px) var(--gutter) 0; }
+.about__visual-frame { position: relative; overflow: hidden; height: clamp(320px, 75vh, 820px); border-radius: 20px; }
+.about__visual-frame img { position: absolute; top: -15%; left: 0; width: 100%; height: 130%; object-fit: cover; }
+
+.about__mission { padding: clamp(100px, 13vw, 190px) var(--gutter) 0; }
+
+.about__mission-text {
+  max-width: 24ch;
+  margin-top: 2rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.8vw, 5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.about__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+  margin: clamp(90px, 11vw, 160px) var(--gutter) 0;
+  border-top: 1px solid var(--line);
+  padding-top: 2.5rem;
+}
+
+.about__stats > div { display: grid; gap: 0.5rem; }
+.about__stats strong { font-family: var(--font-display); font-size: clamp(2.2rem, 4.4vw, 4.4rem); white-space: nowrap; line-height: 1; letter-spacing: -0.05em; }
+.about__stats > div > span { color: var(--muted); }
+
+@media (min-width: 900px) {
+  .about__stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.about__engagements { padding: clamp(100px, 13vw, 190px) var(--gutter) 0; }
+.about__engagements h2 { margin-top: 1.4rem; font-size: clamp(2.6rem, 6.5vw, 6.5rem); line-height: 0.95; }
+
+.about__engagements ol { display: grid; gap: 0; margin-top: clamp(48px, 6vw, 80px); }
+
+.about__engagements li {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 2rem 0;
+  transition: padding 500ms var(--ease-out);
+}
+
+.about__engagements li:last-child { border-bottom: 1px solid var(--line); }
+.about__engagements li span { font-size: 0.8rem; font-weight: 700; color: var(--accent-text); }
+.about__engagements li h3 { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: 700; letter-spacing: -0.035em; }
+.about__engagements li p { max-width: 40ch; color: var(--muted); line-height: 1.6; }
+
+@media (min-width: 900px) {
+  .about__engagements li { grid-template-columns: 80px 1fr 1fr; align-items: baseline; }
+  .about__engagements li:hover { padding-left: 1.5rem; }
+}
+
+.about__quote { padding: clamp(100px, 13vw, 190px) var(--gutter) 0; }
+
+.about__quote blockquote {
+  max-width: 22ch;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 5.5vw, 5.5rem);
+  font-style: italic;
+  line-height: 1.05;
+}
+</style>

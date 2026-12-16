@@ -1,87 +1,419 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Tokens — palette "Night Drive" (OKLCH)
+   60 % encre (fond) · 30 % surfaces/texte · 10 % ambre "phare"
+   ========================================================================== */
+@theme static {
+  /* Palette admin (inchangée) */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-brand-800: #1e3a8a;
+  --color-brand-900: #172554;
+
+  /* Palette du site public, utilisable en utilitaires : bg-ink, text-cream, text-amber… */
+  --color-ink: oklch(0.15 0.012 255);
+  --color-ink-2: oklch(0.19 0.014 255);
+  --color-ink-3: oklch(0.235 0.016 255);
+  --color-cream: oklch(0.96 0.012 85);
+  --color-mist: oklch(0.74 0.015 255);
+  --color-amber: oklch(0.82 0.155 75);
+  --color-amber-deep: oklch(0.72 0.16 60);
+
+  --font-display: "Syne", "Manrope", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+}
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  /* ---- Thème sombre (par défaut) */
+  --scheme: dark;
+  --bg: var(--color-ink);
+  --surface: var(--color-ink-2);
+  --surface-2: var(--color-ink-3);
+  --line: oklch(1 0 0 / 0.1);
+  --line-strong: oklch(1 0 0 / 0.2);
+  --text: var(--color-cream);
+  --muted: var(--color-mist);
+  --accent: var(--color-amber); /* fonds : boutons, rideau, barres */
+  --accent-text: var(--color-amber); /* texte coloré, lisible sur le fond */
+  --accent-ink: oklch(0.2 0.03 60); /* texte posé sur l'ambre */
+  --field-bg: oklch(0.17 0.013 255 / 0.85);
+  --field-bg-focus: oklch(0.21 0.015 255 / 0.95);
+  --glass: oklch(0.15 0.012 255 / 0.72);
+  --hero-scrim-strong: oklch(0.15 0.012 255 / 0.92);
+  --hero-scrim-mid: oklch(0.15 0.012 255 / 0.55);
+  --cursor-ring: oklch(0.96 0.012 85 / 0.45);
+  --grain-opacity: 0.07;
+  /* équivalents des utilitaires Tailwind remappés plus bas */
+  --tw-hair-1: oklch(1 0 0 / 0.08);
+  --tw-hair-2: oklch(1 0 0 / 0.14);
+  --tw-line-1: oklch(1 0 0 / 0.09);
+  --tw-line-2: oklch(1 0 0 / 0.16);
+  --tw-line-3: oklch(1 0 0 / 0.28);
+  --tw-muted-1: oklch(0.62 0.015 255);
+  --tw-muted-2: oklch(0.68 0.015 255);
+  --tw-muted-3: oklch(0.72 0.015 255);
+  --tw-muted-4: oklch(0.76 0.014 255);
+  --tw-muted-5: oklch(0.84 0.012 255);
+  --tw-brand-btn: var(--accent);
+  --tw-brand-700: oklch(0.88 0.12 80);
+  --tw-brand-800: oklch(0.86 0.012 85);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --gutter: clamp(16px, 4vw, 56px);
 }
 
-/* a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-} */
-
-button.louer {
-  background-color: #fff;
-  color: blue;
-  border: 2px solid blue;
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-button.louer:hover {
-  background-color: blue;
-  color: #ffffff;
-}
-
-.reserver {
-  background-color: blue;
-  color: white;
-  border: 2px solid white;
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-.reserver:hover {
-  background-color: white;
-  color: blue;
+/* ---- Thème clair : crème lumineux, texte encre, ambre plus profond pour rester lisible */
+:root[data-theme="light"] {
+  --scheme: light;
+  --bg: oklch(0.975 0.007 85);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.952 0.009 85);
+  --line: oklch(0.25 0.02 255 / 0.12);
+  --line-strong: oklch(0.25 0.02 255 / 0.24);
+  --text: oklch(0.2 0.02 255);
+  --muted: oklch(0.45 0.02 255);
+  --accent: oklch(0.8 0.155 75);
+  --accent-text: oklch(0.55 0.15 58);
+  --accent-ink: oklch(0.2 0.03 60);
+  --field-bg: oklch(1 0 0 / 0.86);
+  --field-bg-focus: oklch(1 0 0 / 0.97);
+  --glass: oklch(0.985 0.006 85 / 0.8);
+  --hero-scrim-strong: oklch(0.975 0.007 85 / 0.95);
+  --hero-scrim-mid: oklch(0.975 0.007 85 / 0.7);
+  --cursor-ring: oklch(0.2 0.02 255 / 0.35);
+  --grain-opacity: 0.045;
+  --tw-hair-1: oklch(0.25 0.02 255 / 0.08);
+  --tw-hair-2: oklch(0.25 0.02 255 / 0.14);
+  --tw-line-1: oklch(0.25 0.02 255 / 0.1);
+  --tw-line-2: oklch(0.25 0.02 255 / 0.18);
+  --tw-line-3: oklch(0.25 0.02 255 / 0.3);
+  --tw-muted-1: oklch(0.6 0.02 255);
+  --tw-muted-2: oklch(0.55 0.02 255);
+  --tw-muted-3: oklch(0.5 0.02 255);
+  --tw-muted-4: oklch(0.45 0.02 255);
+  --tw-muted-5: oklch(0.32 0.02 255);
+  --tw-brand-btn: oklch(0.55 0.15 58); /* boutons Tailwind à texte blanc : ambre foncé lisible */
+  --tw-brand-700: oklch(0.5 0.13 60);
+  --tw-brand-800: oklch(0.3 0.02 255);
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+/* Changement de thème : un cercle s'ouvre depuis le bouton (View Transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 1; }
+
+@layer base {
+  :root { font-family: var(--font-body); color: #172554; background: #eff6ff; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+  body { min-width: 320px; min-height: 100vh; margin: 0; background: #eff6ff; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+#app { width: 100%; min-height: 100vh; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ==========================================================================
+   Thème du site public : les utilitaires Tailwind existants (bg-white,
+   text-brand-900, text-blue-700…) sont remappés vers la palette sombre.
+   Les pages admin, hors de .site-theme, gardent leur palette claire.
+   ========================================================================== */
+body:has(.site-theme) { background: var(--bg); }
+
+.site-theme {
+  color-scheme: var(--scheme);
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 400ms ease, color 400ms ease;
+
+  --color-white: var(--surface);
+  --color-brand-50: var(--surface-2);
+  --color-brand-100: var(--tw-hair-1);
+  --color-brand-200: var(--tw-hair-2);
+  --color-brand-500: var(--tw-brand-btn);
+  --color-brand-600: var(--tw-brand-btn);
+  --color-brand-700: var(--tw-brand-700);
+  --color-brand-800: var(--tw-brand-800);
+  --color-brand-900: var(--text);
+  --color-blue-50: var(--surface-2);
+  --color-blue-100: var(--tw-line-1);
+  --color-blue-200: var(--tw-line-2);
+  --color-blue-300: var(--tw-line-3);
+  --color-blue-400: var(--tw-muted-1);
+  --color-blue-500: var(--tw-muted-2);
+  --color-blue-600: var(--tw-muted-3);
+  --color-blue-700: var(--tw-muted-4);
+  --color-blue-800: var(--tw-muted-5);
+  --color-blue-900: var(--text);
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: blue;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-  background: white;
-  color: blue;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+.site-theme :is(h1, h2) { font-family: var(--font-display); letter-spacing: -0.02em; }
+.site-theme :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--accent-text); }
+.site-theme ::selection { background: var(--accent); color: var(--accent-ink); }
+.site-theme input[type="checkbox"] { accent-color: var(--accent-text); }
+
+.font-display { font-family: var(--font-display); }
+.font-serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+
+/* Grain photographique, fixe et discret */
+.site-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 1.2s steps(6) infinite;
 }
 
-.card {
-  padding: 2em;
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
 }
 
-#app {
+/* Lignes découpées par SplitText : le masque est géré par mask: "lines" */
+.split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
+
+/* ==========================================================================
+   Boutons
+   ========================================================================== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0 1.6rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  isolation: isolate;
+  transition: color 400ms var(--ease-out), border-color 400ms var(--ease-out);
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transform: translateY(101%);
+  transition: transform 550ms var(--ease-out);
+}
+
+.btn:hover::before { transform: translateY(0); }
+
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary::before { background: var(--text); }
+
+.btn-ghost { border: 1px solid var(--line-strong); color: var(--text); }
+.btn-ghost::before { background: var(--text); }
+.btn-ghost:hover { color: var(--bg); border-color: var(--text); }
+
+.btn-arrow { display: inline-block; transition: transform 400ms var(--ease-out); }
+.btn:hover .btn-arrow { transform: translateX(4px) rotate(-45deg); }
+
+/* Lien dont le texte "roule" au survol */
+.roll-link { position: relative; display: inline-flex; overflow: hidden; line-height: 1.2; }
+.roll-link > span { display: block; transition: transform 500ms var(--ease-out); }
+.roll-link > span + span { position: absolute; inset: 0; transform: translateY(105%); }
+.roll-link:hover > span:first-child, .roll-link:focus-visible > span:first-child { transform: translateY(-105%); }
+.roll-link:hover > span + span, .roll-link:focus-visible > span + span { transform: translateY(0); }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+
+/* ==========================================================================
+   Chrome du site : barre de progression, header, rideau, retour en haut
+   ========================================================================== */
+.site-scroll-progress {
+  position: fixed;
+  z-index: 120;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+}
+
+.site-scroll-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.page-curtain span {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 7vw, 6rem);
+  letter-spacing: -0.04em;
+}
+
+.site-back-to-top {
+  position: fixed;
+  z-index: 80;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--glass);
+  color: var(--text);
+  font-size: 20px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background 300ms ease, color 300ms ease, transform 300ms var(--ease-out);
+}
+
+.site-back-to-top:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* ==========================================================================
+   Curseur personnalisé (souris uniquement)
+   ========================================================================== */
+@media (pointer: fine) {
+  html.has-custom-cursor, html.has-custom-cursor :is(a, button, [role="link"], label, select) { cursor: none; }
+}
+
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--accent); }
+
+.cursor-ring {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  place-items: center;
+  border: 1px solid var(--cursor-ring);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 300ms ease, border-color 300ms ease;
+}
+
+.cursor-ring.is-hover { border-color: var(--accent-text); }
+.cursor-ring.has-label { background: var(--accent); border-color: var(--accent); }
+.cursor-ring.is-hidden, .cursor-dot.is-hidden { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-grain { animation: none; }
+  .btn::before, .roll-link > span { transition: none; }
+}
+
+/* Listes filtrées (catalogue) */
+.list-move, .list-enter-active, .list-leave-active {
+  transition: opacity 450ms ease, transform 600ms var(--ease-out), filter 450ms ease;
+}
+.list-enter-from { opacity: 0; transform: translateY(32px) scale(0.97); filter: blur(6px); }
+.list-leave-to { opacity: 0; transform: scale(0.96); filter: blur(4px); }
+.list-leave-active { position: absolute; }
+
+@media (prefers-reduced-motion: reduce) {
+  .list-move, .list-enter-active, .list-leave-active { transition: none; }
+}
+
+/* ==========================================================================
+   Formulaires partagés (comptes, réservation…)
+   ========================================================================== */
+.form { display: grid; gap: 1.1rem; }
+.form-row { display: grid; gap: 1rem; }
+@media (min-width: 560px) { .form-row { grid-template-columns: 1fr 1fr; } }
+
+.form-field { display: grid; gap: 0.45rem; min-width: 0; }
+.form-field > span, .form-field__label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.form-field input, .form-field select, .form-field textarea {
   width: 100%;
-  margin: 0;
-  padding: 0;
-  text-align: left;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 1rem;
+  background: var(--field-bg);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 200ms ease, background 200ms ease;
 }
+.form-field textarea { min-height: 120px; padding: 0.8rem 1rem; resize: vertical; }
+.form-field input:hover, .form-field select:hover { border-color: var(--line-strong); }
+.form-field input:focus-visible, .form-field select:focus-visible, .form-field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--field-bg-focus); }
+.form-field.has-error input, .form-field.has-error select, .form-field.has-error textarea { border-color: oklch(0.65 0.19 25); }
+.form-field__error { font-size: 0.84rem; font-weight: 600; color: oklch(0.68 0.19 25); }
+:root[data-theme="light"] .form-field__error { color: oklch(0.52 0.19 25); }
+.form-field__hint { font-size: 0.82rem; color: var(--muted); }
+
+.form-password { position: relative; }
+.form-password input { padding-right: 6.5rem; }
+.form-password button { position: absolute; top: 50%; right: 0.5rem; min-height: 40px; padding: 0 0.8rem; border-radius: 10px; transform: translateY(-50%); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.form-password button:hover { color: var(--text); }
+
+.form-check { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.9rem; line-height: 1.5; cursor: pointer; }
+.form-check input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; accent-color: var(--accent); }
+.form-check a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+.form-alert { border-radius: 14px; padding: 0.9rem 1.1rem; font-size: 0.92rem; font-weight: 600; line-height: 1.5; }
+.form-alert--error { background: color-mix(in oklch, oklch(0.65 0.19 25) 16%, transparent); }
+.form-alert--success { background: color-mix(in oklch, var(--accent) 18%, transparent); }
+
+.form-submit { width: 100%; min-height: 54px; }
+.form-submit:disabled { cursor: wait; opacity: 0.6; }
+.form-link { font-weight: 700; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Force du mot de passe */
+.password-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.password-meter i { height: 4px; border-radius: 4px; background: var(--line); transition: background 250ms ease; }
+.password-meter[data-level="1"] i:nth-child(-n + 1) { background: oklch(0.65 0.19 25); }
+.password-meter[data-level="2"] i:nth-child(-n + 2) { background: oklch(0.75 0.15 70); }
+.password-meter[data-level="3"] i:nth-child(-n + 3) { background: var(--accent); }
+.password-meter[data-level="4"] i { background: oklch(0.7 0.15 150); }

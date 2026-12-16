@@ -1,6 +1,7 @@
 <template>
-  <div class="max-w-4xl mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-6">Ajouter une voiture</h1>
+  <div class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <router-link to="/admin/cars" class="mb-5 inline-flex min-h-10 items-center rounded-lg border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-brand-50">← Retour aux véhicules</router-link>
+    <h1 class="text-3xl font-black text-brand-900">Ajouter une voiture</h1>
 
     <form
       @submit.prevent="submitForm"

@@ -1,130 +1,59 @@
-<!-- frontend/src/admin/AdminDashboard.vue -->
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
-    <h1 class="text-2xl font-bold mb-6">Tableau de bord Admin</h1>
+  <div class="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">Pilotage de l'agence</p><h1 class="mt-3 text-4xl font-black tracking-tight text-brand-900">Bonjour, administrateur.</h1><p class="mt-2 text-sm text-blue-700">Surveillez votre flotte, vos revenus et les demandes à traiter.</p></div><button @click="goTo('AdminAddCar')" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-brand-600 px-5 text-sm font-extrabold text-white shadow-lg shadow-blue-200 hover:bg-brand-700">Ajouter une voiture <span class="ml-2">+</span></button></div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div
-        @click="goTo('AdminCars', { filter: 'all' })"
-        class="p-4 bg-blue-50 rounded shadow cursor-pointer hover:shadow-md"
-      >
-        <div class="text-sm text-gray-500">Total voitures</div>
-        <div class="text-2xl font-bold">{{ stats.totalVoitures }}</div>
-      </div>
+    <div class="mt-8 flex flex-col gap-3 rounded-2xl border border-blue-100 bg-white p-4 shadow-lg shadow-blue-100 sm:flex-row sm:items-center"><span class="text-sm font-black text-brand-900">Vue du tableau</span><select v-model="period" class="min-h-11 rounded-lg border border-blue-200 bg-white px-3 text-sm text-brand-900"><option>7 derniers jours</option><option>30 derniers jours</option><option>3 derniers mois</option><option>Année en cours</option></select><select v-model="statusFilter" class="min-h-11 rounded-lg border border-blue-200 bg-white px-3 text-sm text-brand-900"><option value="all">Tous les statuts</option><option value="available">Disponibles</option><option value="rented">En location</option><option value="reserved">Réservés</option><option value="maintenance">Indisponibles</option></select><span class="text-xs text-blue-600 sm:ml-auto">Mode démonstration · données prêtes pour Laravel</span></div>
 
-      <div
-        @click="goTo('AdminCars', { filter: 'available' })"
-        class="p-4 bg-blue-50 rounded shadow cursor-pointer hover:shadow-md"
-      >
-        <div class="text-sm text-gray-500">Disponibles</div>
-        <div class="text-2xl font-bold">
-          {{ stats.totalVoitures - stats.enLocation - stats.reserves }}
-        </div>
-      </div>
+    <section class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"><article v-for="metric in metrics" :key="metric.label" class="rounded-2xl border border-blue-100 bg-white p-5 shadow-md shadow-blue-100"><div class="flex items-start justify-between gap-3"><span class="text-sm text-blue-700">{{ metric.label }}</span><span class="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 font-black text-brand-600">{{ metric.icon }}</span></div><strong class="mt-3 block text-3xl font-black text-brand-900">{{ metric.value }}</strong><span class="mt-2 block text-xs font-bold text-brand-600">{{ metric.caption }}</span></article></section>
 
-      <div
-        @click="goTo('AdminCars', { filter: 'enLocation' })"
-        class="p-4 bg-blue-50 rounded shadow cursor-pointer hover:shadow-md"
-      >
-        <div class="text-sm text-gray-500">En location</div>
-        <div class="text-2xl font-bold">{{ stats.enLocation }}</div>
-      </div>
+    <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.35fr_0.65fr]"><article class="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100 sm:p-6"><div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start"><div><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">Performance</p><h2 class="mt-2 text-xl font-black text-brand-900">Évolution des revenus</h2><p class="mt-1 text-xs text-blue-600">Locations et réservations sur la période sélectionnée.</p></div><strong class="text-xl text-brand-600">{{ formatMoney(stats.revenusTotal) }}</strong></div><div class="mt-6 overflow-hidden rounded-xl bg-brand-50 p-3"><svg viewBox="0 0 700 260" class="h-64 w-full" role="img" aria-label="Courbe d'évolution des revenus"><line x1="40" y1="220" x2="680" y2="220" stroke="#bfdbfe" stroke-width="2" /><line x1="40" y1="35" x2="40" y2="220" stroke="#bfdbfe" stroke-width="2" /><polyline :points="revenuePoints" class="transition-all duration-500" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><circle v-for="point in revenueDots" :key="point.x" :cx="point.x" :cy="point.y" r="6" class="transition-all duration-500" fill="#fff" stroke="#1d4ed8" stroke-width="4" /><text v-for="label in revenueLabels" :key="label.text" :x="label.x" y="245" text-anchor="middle" fill="#1e40af" font-size="12">{{ label.text }}</text></svg></div><div class="mt-4 flex flex-wrap gap-4 text-xs font-bold text-blue-700"><span><i class="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-brand-600"></i>Revenus estimés</span><span><i class="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-blue-200"></i>Période : {{ period }}</span></div></article><article class="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100 sm:p-6"><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">Activité</p><h2 class="mt-2 text-xl font-black text-brand-900">Demandes par période</h2><p class="mt-1 text-xs text-blue-600">Repérez les pics d'affluence.</p><div class="mt-8 flex h-56 items-end justify-between gap-2 border-b border-blue-100 px-2"><div v-for="item in demandBars" :key="item.label" class="flex h-full flex-1 flex-col items-center justify-end gap-2"><span class="text-[10px] font-bold text-brand-600">{{ item.value }}</span><div class="w-full max-w-9 rounded-t-lg bg-brand-600 transition-all duration-500 hover:bg-brand-700" :style="{ height: `${item.height}%` }"></div><span class="text-[10px] text-blue-600">{{ item.label }}</span></div></div><div class="mt-5 rounded-lg bg-brand-50 p-3 text-xs leading-5 text-blue-800"><strong class="text-brand-900">Données actuelles :</strong> les barres se recalculent selon les demandes du store.</div></article></section>
 
-      <div
-        @click="goTo('AdminRequests')"
-        class="p-4 bg-blue-50 rounded shadow cursor-pointer hover:shadow-md"
-      >
-        <div class="text-sm text-gray-500">Réservations en attente</div>
-        <div class="text-2xl font-bold">{{ stats.reserves }}</div>
-      </div>
-    </div>
+    <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2"><article class="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100"><div class="flex items-center justify-between gap-3"><div><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">À surveiller</p><h2 class="mt-2 text-xl font-black text-brand-900">Retours et alertes</h2></div><router-link to="/admin/requests" class="text-sm font-bold text-brand-600">Demandes →</router-link></div><div class="mt-5 space-y-3"><div v-for="vehicle in returnVehicles" :key="vehicle.id" class="flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-brand-50 p-3"><div><strong class="block text-sm text-brand-900">{{ vehicle.nom }}</strong><span class="text-xs text-blue-700">Retour prévu le {{ vehicle.returnDate }}</span></div><span class="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-black text-brand-700">{{ vehicle.returnDays }} jours</span></div><div v-if="!returnVehicles.length" class="rounded-xl bg-brand-50 p-4 text-sm text-blue-700">Aucun retour programmé.</div></div></article><article class="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100"><div class="flex items-center justify-between gap-3"><div><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">État de la flotte</p><h2 class="mt-2 text-xl font-black text-brand-900">Disponibilité en temps réel</h2></div><router-link to="/admin/cars" class="text-sm font-bold text-brand-600">Gérer →</router-link></div><div class="mt-5 grid grid-cols-2 gap-3"><button v-for="state in fleetStates" :key="state.label" class="rounded-xl border border-blue-100 p-4 text-left transition hover:border-brand-600 hover:bg-brand-50" @click="goTo('AdminCars', { filter: state.filter })"><span class="block text-xs text-blue-700">{{ state.label }}</span><strong class="mt-1 block text-2xl font-black text-brand-900">{{ state.value }}</strong><span class="mt-1 block text-[11px] font-bold text-brand-600">Voir les véhicules →</span></button></div></article></section>
 
-    <div class="mb-4 flex justify-end">
-      <button
-        @click="goTo('AdminAddCar')"
-        class="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
-      >
-        Ajouter une voiture
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-blue-50 p-4 rounded shadow">
-        <h2 class="font-semibold mb-3">Dernières voitures ajoutées</h2>
-        <ul>
-          <li
-            v-for="v in latestVoitures"
-            :key="v.id"
-            class="py-2 border-b last:border-b-0"
-          >
-            <div class="flex items-center gap-3">
-              <img
-                :src="v.images?.[0] || placeholder"
-                class="w-14 h-10 object-cover rounded"
-              />
-              <div>
-                <div class="font-medium">{{ v.nom }} - {{ v.marque }}</div>
-                <div class="text-xs text-gray-500">
-                  {{ v.prix_jour }} / jour
-                </div>
-              </div>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="bg-blue-50 p-4 rounded shadow">
-        <h2 class="font-semibold mb-3">Demandes récentes</h2>
-        <ul>
-          <li
-            v-for="d in recentDemandes"
-            :key="d.id"
-            class="py-2 border-b last:border-b-0"
-          >
-            <div class="text-sm">
-              <strong>{{ d.client_nom }}</strong> — {{ d.voiture_nom }}
-            </div>
-            <div class="text-xs text-gray-500">
-              {{ formatDate(d.date_demande) }} — {{ d.statut }}
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
+    <section class="mt-6 rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100 sm:p-6"><div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p class="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-600">Vue opérationnelle</p><h2 class="mt-2 text-xl font-black text-brand-900">Toutes les voitures</h2></div><span class="text-sm font-bold text-blue-700">{{ filteredVehicles.length }} véhicule{{ filteredVehicles.length > 1 ? 's' : '' }}</span></div><div class="mt-5 overflow-x-auto"><table class="w-full min-w-[720px] text-left text-sm"><thead class="border-b border-blue-100 text-xs uppercase tracking-wide text-blue-600"><tr><th class="px-3 py-3">Véhicule</th><th class="px-3 py-3">État</th><th class="px-3 py-3">Retour</th><th class="px-3 py-3">Jours</th><th class="px-3 py-3">Revenus</th><th class="px-3 py-3">Action</th></tr></thead><tbody class="divide-y divide-blue-100"><tr v-for="vehicle in filteredVehicles" :key="vehicle.id" class="hover:bg-brand-50"><td class="px-3 py-4"><strong class="block text-brand-900">{{ vehicle.nom }}</strong><span class="text-xs text-blue-600">{{ vehicle.marque }} · {{ vehicle.type }}</span></td><td class="px-3 py-4"><span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">{{ statusLabel(vehicle.status || vehicle.statut) }}</span></td><td class="px-3 py-4 text-blue-700">{{ vehicle.returnDate || '—' }}</td><td class="px-3 py-4 text-blue-700">{{ vehicle.returnDays ? `${vehicle.returnDays} j` : '—' }}</td><td class="px-3 py-4 font-bold text-brand-600">{{ vehicle.revenue ? formatMoney(vehicle.revenue) : '—' }}</td><td class="px-3 py-4"><router-link :to="{ name: 'AdminCarDetails', params: { id: vehicle.id } }" class="font-bold text-brand-600 hover:text-brand-800">Détails →</router-link></td></tr></tbody></table></div></section>
   </div>
 </template>
 
 <script setup>
-import { onMounted, computed } from "vue";
-("");
-import { useAdminStore } from "../../magasins/useAdminStore";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useAdminStore } from "../../magasins/useAdminStore";
 
 const store = useAdminStore();
 const router = useRouter();
-const placeholder = "/assets/placeholder-car.png";
+const period = ref("30 derniers jours");
+const statusFilter = ref("all");
 
-onMounted(async () => {
-  await store.fetchVoitures(); // doit venir en premier
-  await store.fetchDemandes();
-  await store.fetchStats(); // vient seulement après
-});
+onMounted(async () => { await store.fetchVoitures(); await store.fetchDemandes(); await store.fetchStats(); });
 
 const stats = computed(() => store.statistiques);
-const latestVoitures = computed(() =>
-  store.voitures.slice().reverse().slice(0, 6)
-);
-const recentDemandes = computed(() =>
-  store.demandes.slice().reverse().slice(0, 6)
-);
+const vehicles = computed(() => store.voitures || []);
+const filteredVehicles = computed(() => statusFilter.value === "all" ? vehicles.value : vehicles.value.filter((vehicle) => (vehicle.status || vehicle.statut) === statusFilter.value));
+const returnVehicles = computed(() => vehicles.value.filter((vehicle) => vehicle.returnDate).sort((a, b) => a.returnDays - b.returnDays).slice(0, 4));
+const metrics = computed(() => [{ label: "Revenus totaux", value: formatMoney(stats.value.revenusTotal), caption: "locations + réservations", icon: "€" }, { label: "Revenus locations", value: formatMoney(stats.value.revenusLocations), caption: "activité en cours", icon: "L" }, { label: "Revenus réservations", value: formatMoney(stats.value.revenusReservations), caption: "demandes confirmées", icon: "R" }, { label: "Demandes en attente", value: stats.value.demandesEnAttente || stats.value.reserves, caption: "à traiter aujourd'hui", icon: "!" }]);
+const fleetStates = computed(() => [{ label: "Disponibles", value: stats.value.disponibles, filter: "available" }, { label: "En location", value: stats.value.enLocation, filter: "rented" }, { label: "Réservés", value: stats.value.reserves, filter: "reserved" }, { label: "Indisponibles", value: stats.value.indisponibles, filter: "maintenance" }]);
+const revenueLabels = [{ text: "Lun", x: 55 }, { text: "Mar", x: 160 }, { text: "Mer", x: 265 }, { text: "Jeu", x: 370 }, { text: "Ven", x: 475 }, { text: "Sam", x: 580 }, { text: "Dim", x: 665 }];
+const revenueValues = computed(() => {
+  const total = Number(stats.value.revenusTotal || 0);
+  const distribution = [0.08, 0.12, 0.1, 0.18, 0.16, 0.2, 0.16];
+  return distribution.map((ratio) => total * ratio);
+});
+const revenueDots = computed(() => {
+  const max = Math.max(...revenueValues.value, 1);
+  return revenueValues.value.map((value, index) => ({ x: 55 + index * 101.5, y: 220 - (value / max) * 160 }));
+});
+const revenuePoints = computed(() => revenueDots.value.map((point) => `${point.x},${point.y}`).join(" "));
+const demandBars = computed(() => {
+  const labels = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+  const counts = labels.map((label) => store.demandes.filter((demand) => {
+    if (!demand.date_debut) return false;
+    return labels[new Date(`${demand.date_debut}T00:00:00`).getDay()] === label;
+  }).length);
+  const max = Math.max(...counts, 1);
+  return labels.map((label, index) => ({ label, value: counts[index], height: counts[index] ? Math.max(14, (counts[index] / max) * 100) : 4 }));
+});
 
-function goTo(name, params = {}) {
-  router.push({ name, query: params });
-}
-
-function formatDate(d) {
-  return d ? new Date(d).toLocaleString() : "";
-}
+function formatMoney(value) { return `${Number(value || 0).toLocaleString("fr-FR")} €`; }
+function statusLabel(status) { return { available: "Disponible", rented: "En location", reserved: "Réservé", maintenance: "Indisponible", unavailable: "Indisponible" }[status] || status || "À vérifier"; }
+function goTo(name, query = {}) { router.push({ name, query }); }
 </script>
-
-<style scoped></style>

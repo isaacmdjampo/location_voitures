@@ -1,7 +1,8 @@
 <!-- frontend/src/admin/AdminEditCar.vue -->
 <template>
-  <div class="p-6 max-w-3xl mx-auto">
-    <h1 class="text-xl font-bold mb-4">Éditer la voiture</h1>
+  <div class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+      <router-link to="/admin/cars" class="mb-5 inline-flex min-h-10 items-center rounded-lg border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-brand-50">← Retour aux véhicules</router-link>
+    <h1 class="text-3xl font-black text-brand-900">Éditer la voiture</h1>
 
     <form
       v-if="loaded"

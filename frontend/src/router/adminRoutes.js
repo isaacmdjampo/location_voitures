@@ -8,41 +8,53 @@ import AdminRequests from "../pages/admin/AdminRequests.vue";
 
 export default [
   {
+    path: "/admin/login",
+    name: "AdminLogin",
+    component: () => import("../pages/admin/AdminLogin.vue"),
+    meta: { titre: "Espace agence" },
+  },
+  {
     path: "/admin",
     name: "AdminDashboard",
     component: AdminDashboard,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
   },
   {
     path: "/admin/cars",
     name: "AdminCars",
     component: AdminCars,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
   },
   {
     path: "/admin/cars/add",
     name: "AdminAddCar",
     component: AdminAddCar,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
   },
   {
     path: "/admin/cars/:id/edit",
     name: "AdminEditCar",
     component: AdminEditCar,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
     props: true,
   },
   {
     path: "/admin/cars/:id",
     name: "AdminCarDetails",
     component: AdminCarDetails,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
     props: true,
   },
   {
     path: "/admin/requests",
     name: "AdminRequests",
     component: AdminRequests,
-    meta: { requiresAuth: true, admin: true },
+    meta: { admin: true },
+  },
+  {
+    path: "/admin/messages",
+    name: "AdminMessages",
+    component: () => import("../pages/admin/AdminMessages.vue"),
+    meta: { admin: true },
   },
 ];

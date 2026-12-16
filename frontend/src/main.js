@@ -1,33 +1,10 @@
 import { createApp } from "vue";
-import App from "./App.vue";
-import "./style.css"; // ton fichier Tailwind
-
-// === Router ===
-import router from "./router";
-
-// === Pinia ===
 import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
+import "./style.css";
 
-// === Axios ===
-import axios from "axios";
+// Ancienne sélection mémorisée par la première version du site (prix en euros) : plus utilisée.
+try { localStorage.removeItem("reservation_selection"); } catch { /* stockage indisponible */ }
 
-// === Reservation Store ===
-import reservationStore from "./magasins/useReservation.js";
-
-const app = createApp(App);
-
-// Load saved reservation selection from localStorage
-reservationStore.state.selection = localStorage.getItem("reservation_selection")
-  ? JSON.parse(localStorage.getItem("reservation_selection"))
-  : null;
-
-// utilisation de Pinia
-app.use(createPinia());
-
-// utilisation du Router
-app.use(router);
-
-// Configuration globale d’Axios
-app.config.globalProperties.$axios = axios;
-
-app.mount("#app");
+createApp(App).use(createPinia()).use(router).mount("#app");
