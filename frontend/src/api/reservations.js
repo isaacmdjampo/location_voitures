@@ -11,6 +11,15 @@ export const reservations = {
     api.get(`/reservations/${encodeURIComponent(reference)}`, { headers: entete(token) }).then((r) => r.data.data),
   /** « J'ai perdu mon lien » : le serveur renvoie les liens par e-mail (même réponse si l'adresse est inconnue). */
   retrouver: (email) => api.post("/reservations/retrouver", { email }).then((r) => r.data),
+  /** Annulation (gratuite ou avec retenue selon `reservation.annulation`) ; renvoie { message, data }. */
+  annuler: (reference, token, motif = "") =>
+    api.post(`/reservations/${encodeURIComponent(reference)}/annuler`, motif ? { motif } : {}, { headers: entete(token) }).then((r) => r.data),
+};
+
+/** Espace client (connecté) : réservations du compte par onglet. */
+export const compte = {
+  reservations: (onglet = "a_venir", page = 1, parPage = 8) =>
+    api.get("/compte/reservations", { params: { onglet, page, par_page: parPage } }).then((r) => r.data),
 };
 
 const entete = (token) => (token ? { "X-Reservation-Token": token } : {});

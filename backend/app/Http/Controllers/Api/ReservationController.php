@@ -8,10 +8,12 @@ use App\Http\Requests\ReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Vehicule;
+use App\Services\AnnulationService;
 use App\Services\EmailsReservation;
 use App\Services\ReservationService;
 use App\Services\TarificationService;
 use App\Support\AccesReservation;
+use App\Support\Format;
 use App\Support\LiensReservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,6 +55,23 @@ class ReservationController extends Controller
         $reservation = AccesReservation::exiger($request, Reservation::where('reference', mb_strtoupper($reference))->first());
 
         return new ReservationResource(self::charger($reservation));
+    }
+
+    /** Annulation par le client : titulaire connecté, ou toute personne ayant le lien de suivi. */
+    public function annuler(Request $request, string $reference, AnnulationService $annulation): JsonResponse
+    {
+        $reservation = AccesReservation::exiger($request, Reservation::where('reference', mb_strtoupper($reference))->first());
+        $motif = $request->validate(['motif' => ['nullable', 'string', 'max:180']])['motif'] ?? null;
+        $conditions = $annulation->conditions($reservation);
+        $reservation = $annulation->annuler($reservation, $motif);
+
+        return response()->json([
+            'message' => match (true) {
+                $conditions['remboursement'] > 0 => 'Réservation annulée. Remboursement de '.Format::prix($conditions['remboursement']).' en cours.',
+                default => 'Réservation annulée.',
+            },
+            'data' => new ReservationResource(self::charger($reservation->fresh())),
+        ]);
     }
 
     /** « J'ai perdu mon lien » : la réponse est la même que l'adresse soit connue ou non. */

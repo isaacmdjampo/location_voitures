@@ -131,4 +131,10 @@ class PasserelleSimulation implements Passerelle
     {
         return $telephone ? trim(chunk_split($telephone, 2, ' ')) : '';
     }
+
+    /** Simulation : le remboursement est toujours accepté (aucun argent réel n'a circulé). */
+    public function rembourser(Paiement $paiement, int $montant): ResultatPaiement
+    {
+        return ResultatPaiement::reussi(['rembourse' => $montant, 'rembourse_le' => now()->toIso8601String()]);
+    }
 }

@@ -22,13 +22,26 @@
     </div>
 
     <div class="compte__grid">
-      <!-- Réservations : Jour 9 -->
+      <!-- Réservations : résumé, le détail est sur /compte/reservations -->
       <section class="card card--wide" aria-labelledby="resa-title">
-        <h2 id="resa-title" class="card__title">Mes réservations</h2>
-        <p class="card__text">Vos locations en cours, à venir et passées s'afficheront ici, avec vos factures.</p>
+        <div class="resume__head">
+          <h2 id="resa-title" class="card__title">Mes réservations</h2>
+          <ul v-if="resume" class="resume__chiffres">
+            <li v-for="o in ONGLETS_RESUME" :key="o.cle">
+              <router-link :to="{ name: 'MesReservations', query: o.cle === 'a_venir' ? {} : { onglet: o.cle } }">
+                <strong>{{ resume.compteurs[o.cle] }}</strong> {{ o.libelle }}
+              </router-link>
+            </li>
+          </ul>
+        </div>
+        <div v-if="!resume" class="resume__squelette" aria-label="Chargement des réservations"><span></span><span></span></div>
+        <ul v-else-if="resume.data.length" class="resume__liste">
+          <li v-for="r in resume.data" :key="r.reference"><CarteReservation :r="r" /></li>
+        </ul>
+        <p v-else class="card__text">{{ resume.compteurs.passees ? "Aucune location prévue. Envie de reprendre la route ?" : "Aucune réservation pour l'instant : votre première location vous attend." }}</p>
         <div class="card__actions">
-          <router-link :to="{ name: 'PageVehicules' }" class="btn btn-primary">Trouver une voiture <span class="btn-arrow" aria-hidden="true">→</span></router-link>
-          <router-link :to="{ name: 'MaReservation' }" class="btn btn-ghost">Réservations sur cet appareil</router-link>
+          <router-link :to="{ name: 'MesReservations' }" class="btn btn-primary">Toutes mes réservations <span class="btn-arrow" aria-hidden="true">→</span></router-link>
+          <router-link :to="{ name: 'PageVehicules' }" class="btn btn-ghost">Trouver une voiture</router-link>
         </div>
       </section>
 
@@ -84,6 +97,8 @@
 <script setup>
 import { computed, defineComponent, h, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { compte } from "../../api/reservations";
+import CarteReservation from "../../components/compte/CarteReservation.vue";
 import ChampMotDePasse from "../../components/compte/ChampMotDePasse.vue";
 import { useFormulaire } from "../../composables/useFormulaire";
 import { useAuthStore } from "../../stores/auth";
@@ -118,6 +133,13 @@ const infos = reactive({
   prenom: u.prenom || "", nom: u.nom || "", telephone: u.telephone || "",
   date_naissance: u.date_naissance || "", permis_numero: u.permis_numero || "", permis_obtenu_le: u.permis_obtenu_le || "", devise: u.devise || "XOF",
 });
+// Résumé des réservations : les 3 prochaines et les compteurs par onglet.
+const ONGLETS_RESUME = [{ cle: "a_venir", libelle: "à venir" }, { cle: "passees", libelle: "passées" }, { cle: "annulees", libelle: "annulées" }];
+const resume = ref(null);
+compte.reservations("a_venir", 1, 3)
+  .then((r) => { resume.value = r; })
+  .catch(() => { resume.value = { data: [], compteurs: { a_venir: 0, passees: 0, annulees: 0 } }; });
+
 const mdp = reactive({ mot_de_passe_actuel: "", password: "", password_confirmation: "" });
 
 const membreDepuis = computed(() => (auth.user?.membre_depuis
@@ -163,6 +185,16 @@ async function deconnecter() {
 @media (min-width: 1000px) { .compte__grid { grid-template-columns: 1fr 1fr; } }
 .card { display: grid; gap: 1.1rem; border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.3rem, 3vw, 2rem); background: var(--surface); }
 .card--wide { grid-column: 1 / -1; justify-items: start; }
+.card--wide > :not(.card__actions) { justify-self: stretch; }
+.resume__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+.resume__chiffres { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.resume__chiffres a { display: inline-flex; gap: 0.35rem; align-items: baseline; padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.88rem; transition: border-color 250ms ease; }
+.resume__chiffres a:hover { border-color: var(--accent); }
+.resume__chiffres strong { font-family: var(--font-display); color: var(--text); }
+.resume__liste, .resume__squelette { display: grid; gap: 0.7rem; }
+.resume__squelette span { height: 110px; border-radius: 20px; background: var(--surface-2); animation: resume-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes resume-pulse { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .resume__squelette span { animation: none; } }
 .card__title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
 .card__text { margin-top: -0.6rem; color: var(--muted); }
 .form-field input:disabled { opacity: 0.6; cursor: not-allowed; }

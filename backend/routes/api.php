@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AgenceController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CompteController;
 use App\Http\Controllers\Api\PaiementController;
 use App\Http\Controllers\Api\ReferentielController;
 use App\Http\Controllers\Api\ReservationController;
@@ -43,6 +44,8 @@ Route::post('/reservations/retrouver', [ReservationController::class, 'retrouver
 Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:suivi');
 
 // --- Paiement (simulé tant que le vrai prestataire n'est pas branché) ---
+Route::post('/reservations/{reference}/annuler', [ReservationController::class, 'annuler'])->middleware('throttle:paiements');
+
 Route::middleware('throttle:paiements')->group(function () {
     Route::post('/reservations/{reference}/paiements', [PaiementController::class, 'initier']);
     Route::post('/paiements/{reference}/confirmer', [PaiementController::class, 'confirmer']);
@@ -67,6 +70,11 @@ Route::prefix('auth')->group(function () {
         Route::put('/mot-de-passe', [AuthController::class, 'majMotDePasse']);
         Route::post('/email/renvoyer', [AuthController::class, 'renvoyerVerification'])->middleware('throttle:renvoi-email');
     });
+});
+
+// --- Espace client ---
+Route::middleware(['auth:sanctum', 'throttle:public'])->prefix('compte')->group(function () {
+    Route::get('/reservations', [CompteController::class, 'reservations']);
 });
 
 // --- Espace agence : réservé aux administrateurs (routes ajoutées aux Jours 10 à 12) ---

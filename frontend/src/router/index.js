@@ -31,6 +31,7 @@ const compteRoutes = [
   { path: "/mot-de-passe/oublie", name: "MotDePasseOublie", component: () => import("../pages/compte/MotDePasseOublie.vue"), meta: { titre: "Mot de passe oublié" } },
   { path: "/mot-de-passe/nouveau", name: "NouveauMotDePasse", component: () => import("../pages/compte/NouveauMotDePasse.vue"), meta: { titre: "Nouveau mot de passe" } },
   { path: "/email/confirmer", name: "ConfirmerEmail", component: () => import("../pages/compte/ConfirmerEmail.vue"), meta: { titre: "Confirmation de l'adresse e-mail" } },
+  { path: "/compte/reservations", name: "MesReservations", component: () => import("../pages/compte/MesReservations.vue"), meta: { compte: true, titre: "Mes réservations" } },
   { path: "/compte", name: "MonCompte", component: () => import("../pages/compte/MonCompte.vue"), meta: { compte: true, titre: "Mon espace" } },
 ];
 

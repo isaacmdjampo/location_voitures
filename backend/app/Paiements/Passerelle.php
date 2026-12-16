@@ -26,4 +26,7 @@ interface Passerelle
      * Ne lève pas d'exception pour un refus : renvoie un résultat en échec avec son motif.
      */
     public function confirmer(Paiement $paiement, array $saisie): ResultatPaiement;
+
+    /** Rembourse tout ou partie d'un paiement réussi (annulation). */
+    public function rembourser(Paiement $paiement, int $montant): ResultatPaiement;
 }

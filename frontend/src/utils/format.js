@@ -115,3 +115,34 @@ export function dateHeure(iso) {
 
 /** ISO → « 21 décembre 2026 ». */
 export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { timeZone: ZONE, day: "numeric", month: "long", year: "numeric" }) : "");
+
+/** Nombre de jours calendaires (heure d'Abidjan) entre aujourd'hui et la date : 0 = aujourd'hui, 1 = demain. */
+export function joursAvant(iso) {
+  if (!iso) return 0;
+  return Math.round((Date.parse(`${jourIso.format(new Date(iso))}T00:00:00Z`) - Date.parse(`${aujourdhui()}T00:00:00Z`)) / 86400000);
+}
+
+/** « Aujourd'hui », « Demain », « Dans 5 jours »… */
+export function quand(iso) {
+  const n = joursAvant(iso);
+  if (n === 0) return "Aujourd'hui";
+  if (n === 1) return "Demain";
+  if (n > 1) return `Dans ${n} jours`;
+  return n === -1 ? "Hier" : `Il y a ${-n} jours`;
+}
+
+/** Étiquette d'état d'une réservation, avec un ton pour la couleur (ambre, vert, bleu, gris, rouge). */
+export function etatReservation(r) {
+  if (!r) return { texte: "", ton: "gris" };
+  if (r.statut === "annulee") {
+    if (r.payable) return { texte: "Délai de paiement dépassé", ton: "ambre" };
+    if (r.statut_paiement === "rembourse") return { texte: "Annulée · remboursée", ton: "rouge" };
+    if (r.statut_paiement === "partiellement_rembourse") return { texte: "Annulée · remboursement partiel", ton: "rouge" };
+    return { texte: "Annulée", ton: "rouge" };
+  }
+  if (r.statut === "refusee") return { texte: "Refusée", ton: "rouge" };
+  if (r.statut === "en_attente") return r.payable ? { texte: "À payer", ton: "ambre" } : { texte: "En attente", ton: "gris" };
+  if (r.statut === "en_cours") return { texte: "En cours", ton: "bleu" };
+  if (r.statut === "terminee" || (r.statut === "confirmee" && new Date(r.fin) < new Date())) return { texte: "Terminée", ton: "gris" };
+  return { texte: "Confirmée", ton: "vert" };
+}

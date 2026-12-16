@@ -16,6 +16,7 @@
         </li>
       </ul>
       <p v-else class="info">Aucune réservation sur cet appareil pour l'instant.</p>
+      <router-link v-if="auth.connecte" :to="{ name: 'MesReservations' }" class="btn btn-primary">Toutes les réservations de mon compte <span class="btn-arrow" aria-hidden="true">→</span></router-link>
 
       <!-- Lien perdu : renvoi par e-mail (la réponse est la même que l'adresse soit connue ou non) -->
       <form class="retrouver" novalidate @submit.prevent="envoyerLiens">
@@ -47,7 +48,8 @@
       <p class="eyebrow">Réservation introuvable</p>
       <h1 class="suivi__titre">{{ erreur }}</h1>
       <div class="suivi__actions">
-        <router-link :to="{ name: 'MaReservation' }" class="btn btn-ghost">Mes réservations sur cet appareil</router-link>
+        <router-link v-if="auth.connecte" :to="{ name: 'MesReservations' }" class="btn btn-ghost">Mes réservations</router-link>
+        <router-link v-else :to="{ name: 'MaReservation' }" class="btn btn-ghost">Mes réservations sur cet appareil</router-link>
         <router-link v-if="!auth.connecte" :to="{ name: 'Connexion', query: { redirect: route.fullPath } }" class="btn btn-primary">Se connecter</router-link>
       </div>
     </div>
@@ -84,12 +86,15 @@
         <span class="paye__pastille" aria-hidden="true">✓</span>
         <div>
           <p class="paye__titre">{{ p.statut === "rembourse" ? "Remboursé" : "Payé" }} {{ formatPrix(p.montant, "XOF") }} par {{ p.methode_libelle }}{{ p.telephone ? ` (${p.telephone})` : "" }}{{ p.carte ? ` (${p.carte})` : "" }}</p>
-          <p>Le {{ dateHeure(p.paye_le) }} · reçu n° {{ p.reference }}<template v-if="p.simulation"> · paiement de démonstration</template></p>
+          <p>Le {{ dateHeure(p.paye_le) }} · reçu n° {{ p.reference }}<template v-if="p.rembourse"> · {{ formatPrix(p.rembourse, "XOF") }} remboursés</template><template v-if="p.simulation"> · paiement de démonstration</template></p>
         </div>
         <router-link :to="{ name: 'Recu', params: { reference: r.reference }, query: token ? { t: token } : {} }" class="btn btn-ghost">Voir le reçu</router-link>
       </div>
+      <p v-if="messageAnnulation" class="form-alert form-alert--success" role="status">{{ messageAnnulation }} Un e-mail de confirmation vous a été envoyé.</p>
       <p v-if="r.statut === 'annulee' && !r.payable" class="form-alert form-alert--error">
-        Cette réservation a été annulée.
+        Cette réservation a été annulée{{ r.annulee_le ? ` le ${dateHeure(r.annulee_le)}` : "" }}.
+        <template v-if="r.statut_paiement === 'rembourse'"> Remboursement intégral en cours (3 à 7 jours ouvrés).</template>
+        <template v-else-if="r.statut_paiement === 'partiellement_rembourse'"> Remboursement partiel en cours (3 à 7 jours ouvrés).</template>
         <router-link :to="{ name: 'Reservation', params: { id: r.vehicule.slug } }" class="form-link">Refaire une réservation</router-link>
       </p>
 
@@ -140,6 +145,17 @@
             <button type="button" class="btn btn-ghost" @click="copier(lienSuivi, 'lien')">{{ copie === "lien" ? "Lien copié ✓" : "Copier le lien de suivi" }}</button>
             <button type="button" class="btn btn-ghost" @click="imprimer">Imprimer</button>
           </div>
+
+          <!-- Annulation en libre-service : les conditions sont affichées avant de confirmer -->
+          <div v-if="r.annulation?.possible" class="annuler">
+            <div>
+              <p class="annuler__titre">Vos plans changent ?</p>
+              <p v-if="!r.annulation.montant_paye">Annulation gratuite tant que vous n'avez pas payé.</p>
+              <p v-else-if="r.annulation.gratuite">Annulation gratuite et remboursement intégral jusqu'au {{ dateHeure(r.annulation.limite_gratuite) }}.</p>
+              <p v-else>L'annulation reste possible : {{ formatPrix(r.annulation.frais, "XOF") }} seront retenus, {{ formatPrix(r.annulation.remboursement, "XOF") }} remboursés.</p>
+            </div>
+            <button type="button" class="btn btn-ghost annuler__btn" @click="annulationOuverte = true">Annuler la réservation</button>
+          </div>
         </div>
 
         <aside class="carte prix" aria-label="Détail du prix">
@@ -161,6 +177,7 @@
         </aside>
       </div>
 
+      <FenetreAnnulation v-if="annulationOuverte" :reservation="r" :token="token" @fermer="annulationOuverte = false" @annulee="apresAnnulation" />
       <FenetrePaiement v-if="paiementOuvert" :reservation="r" :token="token" :moyens="moyens" @fermer="paiementOuvert = false" @paye="apresPaiement" />
     </template>
   </section>
@@ -171,6 +188,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { referentiel } from "../../api/catalogue";
 import { jetonMemorise, memoriserReservation, reservations, reservationsRecentes } from "../../api/reservations";
+import FenetreAnnulation from "../../components/reservation/FenetreAnnulation.vue";
 import FenetrePaiement from "../../components/reservation/FenetrePaiement.vue";
 import { useAuthStore } from "../../stores/auth";
 import { dateHeure, formatPrix } from "../../utils/format";
@@ -193,6 +211,16 @@ const paiementOuvert = ref(false);
 const vientDePayer = ref(false);
 const moyens = ref([]);
 referentiel.config().then((c) => { moyens.value = c.paiement?.moyens || []; }).catch(() => {});
+
+const annulationOuverte = ref(false);
+const messageAnnulation = ref("");
+function apresAnnulation(rep) {
+  annulationOuverte.value = false;
+  r.value = rep.data;
+  vientDePayer.value = false;
+  messageAnnulation.value = rep.message;
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 
 function apresPaiement(donnees) {
   paiementOuvert.value = false;
@@ -248,7 +276,7 @@ async function charger(silencieux = false) {
   }
 }
 
-watch(reference, () => { r.value = null; charger(); }, { immediate: true });
+watch(reference, () => { r.value = null; messageAnnulation.value = ""; charger(); }, { immediate: true });
 
 async function copier(texte, quoi) {
   try {
@@ -312,6 +340,9 @@ async function envoyerLiens() {
 .suivi__titre { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.02; letter-spacing: -0.03em; }
 .suivi__intro { max-width: 60ch; color: var(--muted); line-height: 1.6; }
 .suivi > .btn { justify-self: start; }
+.annuler { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px dashed var(--line-strong); border-radius: 18px; color: var(--muted); font-size: 0.92rem; }
+.annuler__titre { margin-bottom: 0.2rem; font-weight: 700; color: var(--text); }
+.annuler__btn { flex: none; }
 .suivi__email { color: var(--muted); font-size: 0.95rem; }
 .suivi__email strong { color: var(--text); }
 
@@ -408,6 +439,6 @@ async function envoyerLiens() {
   .suivi__squelette span { animation: none; }
 }
 @media print {
-  .suivi__actions, .paiement button { display: none; }
+  .suivi__actions, .paiement button, .annuler { display: none; }
 }
 </style>

@@ -426,3 +426,6 @@ body:has(.site-theme) { background: var(--bg); }
   body, .site-theme { background: #fff !important; }
   main { padding: 0 !important; }
 }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
