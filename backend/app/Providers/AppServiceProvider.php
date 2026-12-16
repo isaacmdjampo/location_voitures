@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->limites();
+
         $frontend = rtrim(explode(',', (string) config('app.frontend_url'))[0], '/');
 
         // Les liens des e-mails ouvrent le site Vue, qui appelle ensuite l'API.
@@ -52,5 +57,21 @@ class AppServiceProvider extends ServiceProvider
             ->action('Confirmer mon adresse', $url)
             ->line('Ce lien est valable 60 minutes.')
             ->salutation('L\'équipe Locavia'));
+    }
+
+    /**
+     * Limites d'appels par adresse IP. Chaque limite nommée a son propre compteur :
+     * les devis recalculés pendant la saisie ne consomment pas le quota des réservations ou des connexions.
+     */
+    private function limites(): void
+    {
+        $ip = fn (Request $request) => $request->ip();
+
+        RateLimiter::for('public', fn (Request $r) => Limit::perMinute(120)->by($ip($r)));
+        RateLimiter::for('devis', fn (Request $r) => Limit::perMinute(90)->by($ip($r)));
+        RateLimiter::for('reservations', fn (Request $r) => Limit::perMinute(10)->by($ip($r)));
+        RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(30)->by($ip($r)));
+        RateLimiter::for('comptes', fn (Request $r) => Limit::perMinute(10)->by($ip($r)));
+        RateLimiter::for('renvoi-email', fn (Request $r) => Limit::perMinutes(10, 3)->by($r->user()?->id ?: $ip($r)));
     }
 }

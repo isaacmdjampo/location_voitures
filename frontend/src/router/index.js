@@ -17,8 +17,10 @@ const userRoutes = [
   { path: "/contact", name: "PageContact", component: PageContact },
   { path: "/apropos", name: "PageApropos", component: PageApropos },
   { path: "/vehicule/:id", name: "DetailVehicule", component: () => import("../pages/DetailVehicule.vue") },
-  { path: "/reservation/:id", name: "Reservation", component: () => import("../pages/Reservation.vue") },
-  { path: "/louer/:id", name: "Louer", component: () => import("../pages/Louer.vue") },
+  // Un seul parcours pour « Réserver » (date future) et « Louer aujourd'hui » (départ le jour même).
+  { path: "/reservation/:id", name: "Reservation", component: () => import("../pages/reservation/Tunnel.vue"), meta: { titre: "Réserver" } },
+  { path: "/louer/:id", name: "Louer", component: () => import("../pages/reservation/Tunnel.vue"), meta: { titre: "Louer aujourd'hui" } },
+  { path: "/ma-reservation/:reference?", name: "MaReservation", component: () => import("../pages/reservation/MaReservation.vue"), meta: { titre: "Ma réservation" } },
 ];
 
 // Comptes clients

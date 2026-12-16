@@ -15,8 +15,9 @@ Route::get('/statut', fn () => response()->json([
     'heure' => now()->toIso8601String(),
 ]));
 
-// --- API publique (lecture seule), limitée à 120 requêtes par minute et par adresse IP ---
-Route::middleware('throttle:120,1')->group(function () {
+// --- API publique (lecture seule) ---
+// Chaque groupe a son propre compteur (limites définies dans AppServiceProvider::limites).
+Route::middleware('throttle:public')->group(function () {
     Route::get('/config', [ReferentielController::class, 'config']);
 
     Route::get('/vehicules', [VehiculeController::class, 'index']);
@@ -34,15 +35,15 @@ Route::middleware('throttle:120,1')->group(function () {
 });
 
 // --- Devis et réservations (avec ou sans compte) ---
-Route::post('/devis', [ReservationController::class, 'devis'])->middleware('throttle:60,1');
-Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:10,1');
-Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:30,1');
+Route::post('/devis', [ReservationController::class, 'devis'])->middleware('throttle:devis');
+Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:reservations');
+Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:suivi');
 
 // --- Comptes (session par cookie, voir AuthController) ---
 Route::prefix('auth')->group(function () {
     Route::get('/moi', [AuthController::class, 'moi']);
 
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:comptes')->group(function () {
         Route::post('/inscription', [AuthController::class, 'inscription']);
         Route::post('/connexion', [AuthController::class, 'connexion']);
         Route::post('/mot-de-passe/oublie', [AuthController::class, 'motDePasseOublie']);
@@ -55,7 +56,7 @@ Route::prefix('auth')->group(function () {
         Route::post('/deconnexion', [AuthController::class, 'deconnexion']);
         Route::put('/profil', [AuthController::class, 'majProfil']);
         Route::put('/mot-de-passe', [AuthController::class, 'majMotDePasse']);
-        Route::post('/email/renvoyer', [AuthController::class, 'renvoyerVerification'])->middleware('throttle:3,10');
+        Route::post('/email/renvoyer', [AuthController::class, 'renvoyerVerification'])->middleware('throttle:renvoi-email');
     });
 });
 

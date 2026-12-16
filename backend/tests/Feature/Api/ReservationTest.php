@@ -231,3 +231,17 @@ it('protège le suivi d\'une réservation', function () {
     Sanctum::actingAs(User::where('email', 'admin@locavia.test')->first());
     $this->getJson("/api/reservations/{$ref}")->assertOk();
 });
+
+it('a un compteur de limite propre à chaque usage', function () {
+    // Les devis recalculés pendant la saisie ne doivent pas épuiser le quota des réservations.
+    for ($i = 0; $i < 12; $i++) {
+        devis();
+    }
+    reserver()->assertCreated();
+
+    // Les réservations, elles, restent limitées à 10 par minute.
+    for ($i = 0; $i < 9; $i++) {
+        reserver(['accepte_conditions' => false])->assertStatus(422);
+    }
+    reserver(['accepte_conditions' => false])->assertStatus(429);
+});

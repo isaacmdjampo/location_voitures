@@ -26,7 +26,10 @@
       <section class="card card--wide" aria-labelledby="resa-title">
         <h2 id="resa-title" class="card__title">Mes réservations</h2>
         <p class="card__text">Vos locations en cours, à venir et passées s'afficheront ici, avec vos factures.</p>
-        <router-link :to="{ name: 'PageVehicules' }" class="btn btn-primary">Trouver une voiture <span class="btn-arrow" aria-hidden="true">→</span></router-link>
+        <div class="card__actions">
+          <router-link :to="{ name: 'PageVehicules' }" class="btn btn-primary">Trouver une voiture <span class="btn-arrow" aria-hidden="true">→</span></router-link>
+          <router-link :to="{ name: 'MaReservation' }" class="btn btn-ghost">Réservations sur cet appareil</router-link>
+        </div>
       </section>
 
       <!-- Profil -->
@@ -163,4 +166,5 @@ async function deconnecter() {
 .card__title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
 .card__text { margin-top: -0.6rem; color: var(--muted); }
 .form-field input:disabled { opacity: 0.6; cursor: not-allowed; }
+.card__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 </style>

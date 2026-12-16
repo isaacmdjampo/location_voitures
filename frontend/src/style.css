@@ -228,6 +228,8 @@ body:has(.site-theme) { background: var(--bg); }
 .btn-ghost:hover { color: var(--bg); border-color: var(--text); }
 
 .btn-arrow { display: inline-block; transition: transform 400ms var(--ease-out); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled::before { display: none; }
 .btn:hover .btn-arrow { transform: translateX(4px) rotate(-45deg); }
 
 /* Lien dont le texte "roule" au survol */

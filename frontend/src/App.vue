@@ -77,7 +77,7 @@
       <div class="site-footer__grid">
         <div>
           <h2>Explorer</h2>
-          <ul><li v-for="link in links" :key="link.to"><router-link :to="link.to" class="roll-link"><span>{{ link.label }}</span><span aria-hidden="true">{{ link.label }}</span></router-link></li></ul>
+          <ul><li v-for="link in [...links, { to: '/ma-reservation', label: 'Ma réservation' }]" :key="link.to"><router-link :to="link.to" class="roll-link"><span>{{ link.label }}</span><span aria-hidden="true">{{ link.label }}</span></router-link></li></ul>
         </div>
         <div>
           <h2>Nous trouver</h2>

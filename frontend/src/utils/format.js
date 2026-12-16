@@ -79,3 +79,39 @@ export function dateCourte(iso) {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 }
+
+// --- Dates côté agence : toujours l'heure d'Abidjan (UTC+0), même si le visiteur est ailleurs ---
+const ZONE = "Africa/Abidjan";
+const jourIso = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+const heureIso = new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** Date du jour à Abidjan : « 2026-12-16 ». */
+export const aujourdhui = () => jourIso.format(new Date());
+
+/** Minutes écoulées depuis minuit à Abidjan. */
+export function minutesMaintenant() {
+  const [h, m] = heureIso.format(new Date()).split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** « 2026-12-16 » + 3 jours → « 2026-12-19 ». */
+export function ajouterJours(date, n) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 570 → « 09:30 ». */
+export const versHeure = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** ISO → « lun. 21 déc. · 10:00 » (heure d'Abidjan). */
+export function dateHeure(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const jour = d.toLocaleDateString("fr-FR", { timeZone: ZONE, weekday: "short", day: "numeric", month: "short" });
+  const h = d.toLocaleTimeString("fr-FR", { timeZone: ZONE, hour: "2-digit", minute: "2-digit" });
+  return `${jour} · ${h}`;
+}
+
+/** ISO → « 21 décembre 2026 ». */
+export const dateLongue = (iso) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { timeZone: ZONE, day: "numeric", month: "long", year: "numeric" }) : "");
