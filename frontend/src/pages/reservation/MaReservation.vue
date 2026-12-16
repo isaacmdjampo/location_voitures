@@ -34,8 +34,8 @@
 
     <template v-else-if="r">
       <header class="suivi__head" :class="{ 'is-nouveau': nouveau }">
-        <svg v-if="nouveau && actif" class="coche" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
-        <p class="eyebrow">{{ nouveau && actif ? "C'est presque fini" : r.mode_libelle }}</p>
+        <svg v-if="(nouveau && actif) || vientDePayer" :key="vientDePayer ? 'paye' : 'enregistre'" class="coche" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+        <p class="eyebrow">{{ vientDePayer ? "Paiement reçu" : nouveau && r.payable ? "C'est presque fini" : r.mode_libelle }}</p>
         <h1 class="suivi__titre">{{ titre }}</h1>
         <div class="reference">
           <span>Référence</span>
@@ -45,14 +45,28 @@
       </header>
 
       <!-- Paiement à faire avant l'échéance -->
-      <div v-if="r.a_payer_avant && actif" class="paiement" :class="{ 'is-urgent': reste < 5 * 60 }">
-        <div>
+      <div v-if="r.payable" class="paiement" :class="{ 'is-urgent': reste < 5 * 60 }">
+        <div v-if="reste > 0">
           <p class="paiement__titre">La voiture vous est réservée encore <strong>{{ compteur }}</strong></p>
           <p>Réglez {{ formatPrix(r.total) }} avant {{ heure(r.a_payer_avant) }} pour confirmer. Passé ce délai, elle est remise en location.</p>
         </div>
-        <button type="button" class="btn btn-primary" disabled title="Le paiement en ligne arrive à la prochaine étape du projet">Payer {{ formatPrix(r.total) }}</button>
+        <div v-else>
+          <p class="paiement__titre"><strong>Le délai de paiement est dépassé.</strong></p>
+          <p>Vous pouvez encore payer : si la voiture est toujours libre sur vos dates, elle est à vous. Sinon, rien ne sera débité.</p>
+        </div>
+        <button type="button" class="btn btn-primary" @click="paiementOuvert = true">Payer {{ formatPrix(r.total) }}</button>
       </div>
-      <p v-else-if="r.statut === 'annulee'" class="form-alert form-alert--error">
+
+      <!-- Paiement reçu -->
+      <div v-for="p in r.paiements" :key="p.reference" class="paye">
+        <span class="paye__pastille" aria-hidden="true">✓</span>
+        <div>
+          <p class="paye__titre">{{ p.statut === "rembourse" ? "Remboursé" : "Payé" }} {{ formatPrix(p.montant, "XOF") }} par {{ p.methode_libelle }}{{ p.telephone ? ` (${p.telephone})` : "" }}{{ p.carte ? ` (${p.carte})` : "" }}</p>
+          <p>Le {{ dateHeure(p.paye_le) }} · reçu n° {{ p.reference }}<template v-if="p.simulation"> · paiement de démonstration</template></p>
+        </div>
+        <router-link :to="{ name: 'Recu', params: { reference: r.reference }, query: token ? { t: token } : {} }" class="btn btn-ghost">Voir le reçu</router-link>
+      </div>
+      <p v-if="r.statut === 'annulee' && !r.payable" class="form-alert form-alert--error">
         Cette réservation a été annulée.
         <router-link :to="{ name: 'Reservation', params: { id: r.vehicule.slug } }" class="form-link">Refaire une réservation</router-link>
       </p>
@@ -124,6 +138,8 @@
           <p v-if="r.annulation_gratuite_jusqu_au" class="carte__note">Annulation gratuite jusqu'au {{ dateHeure(r.annulation_gratuite_jusqu_au) }}.</p>
         </aside>
       </div>
+
+      <FenetrePaiement v-if="paiementOuvert" :reservation="r" :token="token" :moyens="moyens" @fermer="paiementOuvert = false" @paye="apresPaiement" />
     </template>
   </section>
 </template>
@@ -131,7 +147,9 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { referentiel } from "../../api/catalogue";
 import { jetonMemorise, memoriserReservation, reservations, reservationsRecentes } from "../../api/reservations";
+import FenetrePaiement from "../../components/reservation/FenetrePaiement.vue";
 import { useAuthStore } from "../../stores/auth";
 import { dateHeure, formatPrix } from "../../utils/format";
 
@@ -149,6 +167,17 @@ const erreur = ref("");
 const copie = ref("");
 const maintenant = ref(Date.now());
 const recentes = ref(reservationsRecentes());
+const paiementOuvert = ref(false);
+const vientDePayer = ref(false);
+const moyens = ref([]);
+referentiel.config().then((c) => { moyens.value = c.paiement?.moyens || []; }).catch(() => {});
+
+function apresPaiement(donnees) {
+  paiementOuvert.value = false;
+  if (donnees) r.value = donnees;
+  vientDePayer.value = true;
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 
 const actif = computed(() => r.value && !["annulee", "refusee"].includes(r.value.statut));
 const reste = computed(() => (r.value?.a_payer_avant ? Math.max(0, Math.floor((new Date(r.value.a_payer_avant) - maintenant.value) / 1000)) : 0));
@@ -159,7 +188,8 @@ const etapeFrise = computed(() => {
 });
 const titre = computed(() => {
   if (!r.value) return "";
-  if (r.value.statut === "annulee") return "Réservation annulée";
+  if (vientDePayer.value) return `C'est confirmé : votre ${r.value.vehicule?.nom} vous attend.`;
+  if (r.value.statut === "annulee") return r.value.payable ? "Délai de paiement dépassé" : "Réservation annulée";
   if (nouveau.value && actif.value) return `Votre ${r.value.vehicule?.nom} vous attend.`;
   return `${r.value.statut_libelle} · ${r.value.vehicule?.nom}`;
 });
@@ -168,10 +198,15 @@ const lienSuivi = computed(() => `${location.origin}/ma-reservation/${reference.
 const heure = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { timeZone: "Africa/Abidjan", hour: "2-digit", minute: "2-digit" });
 const carte = (a) => (a.latitude ? `https://www.google.com/maps/dir/?api=1&destination=${a.latitude},${a.longitude}` : `https://www.google.com/maps/search/${encodeURIComponent(`${a.nom} ${a.adresse} Abidjan`)}`);
 
-// Compte à rebours : une fois par seconde, et on recharge à l'échéance pour afficher le nouveau statut.
+// Compte à rebours : une fois par seconde ; à l'échéance, on recharge UNE fois pour afficher le nouveau statut.
+let echeanceVue = "";
 const minuterie = setInterval(() => {
   maintenant.value = Date.now();
-  if (r.value?.a_payer_avant && reste.value === 0 && actif.value && !chargement.value) charger(true);
+  const echeance = r.value?.a_payer_avant;
+  if (echeance && reste.value === 0 && echeance !== echeanceVue && !chargement.value) {
+    echeanceVue = echeance;
+    charger(true);
+  }
 }, 1000);
 onBeforeUnmount(() => clearInterval(minuterie));
 
@@ -258,6 +293,11 @@ const imprimer = () => window.print();
 .paiement__titre strong { font-variant-numeric: tabular-nums; color: var(--accent-text); }
 .paiement.is-urgent .paiement__titre strong { color: oklch(0.68 0.19 25); }
 .paiement p:last-child { font-size: 0.9rem; color: var(--muted); }
+.paye { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.paye > div { flex: 1; min-width: 220px; display: grid; gap: 0.2rem; }
+.paye__pastille { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 900; }
+.paye__titre { font-weight: 700; }
+.paye p:last-child { font-size: 0.86rem; color: var(--muted); }
 
 .frise { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
 .frise li { padding-top: 0.6rem; border-top: 3px solid var(--line-strong); }

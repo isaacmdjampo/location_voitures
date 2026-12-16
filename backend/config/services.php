@@ -2,6 +2,11 @@
 
 return [
 
+    // Fournisseur de paiement : « simulation » tant que le vrai prestataire n'est pas branché.
+    'paiement' => [
+        'fournisseur' => env('PAIEMENT_FOURNISSEUR', 'simulation'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\Vehicule;
 use App\Services\ReservationService;
 use App\Services\TarificationService;
+use App\Support\AccesReservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -35,7 +36,7 @@ class ReservationController extends Controller
 
         return response()->json([
             'message' => "Réservation {$reservation->reference} enregistrée. Finalisez le paiement pour la confirmer.",
-            'data' => new ReservationResource($this->charger($reservation)),
+            'data' => new ReservationResource(self::charger($reservation)),
             // Le lien de suivi permet de retrouver la réservation sans compte : il n'est donné qu'ici (et par e-mail).
             'acces' => [
                 'token' => $reservation->token_acces,
@@ -47,18 +48,9 @@ class ReservationController extends Controller
     /** Suivi d'une réservation : par son titulaire connecté, un admin, ou avec le jeton du lien. */
     public function show(Request $request, string $reference): ReservationResource
     {
-        $reservation = Reservation::where('reference', mb_strtoupper($reference))->first();
-        $token = (string) ($request->header('X-Reservation-Token') ?: $request->query('t', ''));
-        $user = $request->user('sanctum');
+        $reservation = AccesReservation::exiger($request, Reservation::where('reference', mb_strtoupper($reference))->first());
 
-        $autorise = $reservation && (
-            ($token !== '' && hash_equals($reservation->token_acces, $token))
-            || ($user && ($user->id === $reservation->user_id || $user->estAdmin()))
-        );
-        // Même réponse si la réservation n'existe pas ou si l'accès est refusé : rien ne fuit.
-        abort_unless($autorise, 404, 'Réservation introuvable. Vérifiez la référence et le lien reçu par e-mail.');
-
-        return new ReservationResource($this->charger($reservation));
+        return new ReservationResource(self::charger($reservation));
     }
 
     private function vehicule(mixed $valeur): Vehicule
@@ -71,8 +63,8 @@ class ReservationController extends Controller
         return $vehicule;
     }
 
-    private function charger(Reservation $reservation): Reservation
+    public static function charger(Reservation $reservation): Reservation
     {
-        return $reservation->load(['vehicule.photoPrincipale', 'vehicule.categorie', 'agenceDepart', 'agenceRetour', 'assurance', 'extras']);
+        return $reservation->load(['vehicule.photoPrincipale', 'vehicule.categorie', 'agenceDepart', 'agenceRetour', 'assurance', 'extras', 'paiements']);
     }
 }

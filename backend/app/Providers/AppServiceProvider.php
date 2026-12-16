@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Paiements\Passerelle;
+use App\Paiements\PasserelleSimulation;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -15,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Le fournisseur de paiement se choisit dans la configuration (services.paiement.fournisseur).
+        $this->app->bind(Passerelle::class, fn () => match (config('services.paiement.fournisseur')) {
+            default => new PasserelleSimulation,
+        });
     }
 
     public function boot(): void
@@ -70,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public', fn (Request $r) => Limit::perMinute(120)->by($ip($r)));
         RateLimiter::for('devis', fn (Request $r) => Limit::perMinute(90)->by($ip($r)));
         RateLimiter::for('reservations', fn (Request $r) => Limit::perMinute(10)->by($ip($r)));
+        RateLimiter::for('paiements', fn (Request $r) => Limit::perMinute(15)->by($ip($r)));
         RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(30)->by($ip($r)));
         RateLimiter::for('comptes', fn (Request $r) => Limit::perMinute(10)->by($ip($r)));
         RateLimiter::for('renvoi-email', fn (Request $r) => Limit::perMinutes(10, 3)->by($r->user()?->id ?: $ip($r)));

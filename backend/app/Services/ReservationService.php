@@ -141,7 +141,7 @@ class ReservationService
             ->update([
                 'statut' => StatutReservation::Annulee->value,
                 'annulee_le' => now(),
-                'motif_annulation' => 'Paiement non reçu dans le délai.',
+                'motif_annulation' => Reservation::MOTIF_EXPIRATION,
                 'updated_at' => now(),
             ]);
     }

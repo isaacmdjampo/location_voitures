@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\MethodePaiement;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AssuranceResource;
 use App\Http\Resources\AvisResource;
@@ -36,6 +37,12 @@ class ReferentielController extends Controller
             'reservation_jours_max' => $p('reservation_jours_max', 365),
             'horaires' => ['ouverture' => $p('heure_ouverture'), 'fermeture' => $p('heure_fermeture')],
             'age_minimum_conducteur' => $p('age_minimum_conducteur', 21),
+            'paiement' => [
+                'simulation' => config('services.paiement.fournisseur') === 'simulation',
+                'moyens' => collect(MethodePaiement::cases())->map(fn (MethodePaiement $m) => [
+                    'code' => $m->value, 'nom' => $m->libelle(), 'parcours' => $m->parcours(), 'prefixes' => $m->prefixes(),
+                ])->values(),
+            ],
         ]);
     }
 

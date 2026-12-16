@@ -419,3 +419,10 @@ body:has(.site-theme) { background: var(--bg); }
 .password-meter[data-level="2"] i:nth-child(-n + 2) { background: oklch(0.75 0.15 70); }
 .password-meter[data-level="3"] i:nth-child(-n + 3) { background: var(--accent); }
 .password-meter[data-level="4"] i { background: oklch(0.7 0.15 150); }
+
+/* Impression (reçu, réservation) : seulement le contenu de la page */
+@media print {
+  .site-header, .site-footer, .site-menu, .site-back-to-top, .cursor-ring, .cursor-dot, .preloader, .barre-mobile { display: none !important; }
+  body, .site-theme { background: #fff !important; }
+  main { padding: 0 !important; }
+}

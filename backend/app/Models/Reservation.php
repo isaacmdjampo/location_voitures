@@ -28,6 +28,9 @@ class Reservation extends Model
         'confirmee_le', 'annulee_le', 'prise_en_charge_le', 'restituee_le',
     ];
 
+    /** Motif posé quand une réservation non payée est annulée à l'échéance (elle reste payable si la voiture est libre). */
+    public const MOTIF_EXPIRATION = 'Paiement non reçu dans le délai.';
+
     // Le jeton permet de gérer une réservation sans compte : il ne sort jamais dans les listes.
     protected $hidden = ['token_acces'];
 
@@ -86,6 +89,17 @@ class Reservation extends Model
             ->orWhere(fn (Builder $q) => $q
                 ->where('statut', StatutReservation::EnAttente->value)
                 ->where(fn (Builder $q) => $q->whereNull('expire_le')->orWhere('expire_le', '>', now()))));
+    }
+
+    /** Peut-on encore payer en ligne ? (en attente, ou annulée seulement faute de paiement) */
+    public function estPayable(): bool
+    {
+        if ($this->statut_paiement !== StatutPaiement::NonPaye) {
+            return false;
+        }
+
+        return $this->statut === StatutReservation::EnAttente
+            || ($this->statut === StatutReservation::Annulee && $this->motif_annulation === self::MOTIF_EXPIRATION);
     }
 
     public function user(): BelongsTo

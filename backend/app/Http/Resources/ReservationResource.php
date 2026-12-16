@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\MethodePaiement;
 use App\Enums\StatutPaiement;
 use App\Enums\StatutReservation;
+use App\Http\Controllers\Api\PaiementController;
 use App\Models\Parametre;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,6 +25,7 @@ class ReservationResource extends JsonResource
             'statut' => $this->statut->value,
             'statut_libelle' => $this->statut->libelle(),
             'statut_paiement' => $this->statut_paiement->value,
+            'payable' => $this->estPayable(),
             'a_payer_avant' => $enAttente ? $this->expire_le?->toIso8601String() : null,
             'annulation_gratuite_jusqu_au' => $limiteAnnulation->isFuture() ? $limiteAnnulation->toIso8601String() : null,
             'debut' => $this->debut->toIso8601String(),
@@ -69,6 +72,20 @@ class ReservationResource extends JsonResource
             'caution' => $this->caution,
             'km_inclus' => $this->km_inclus,
             'devise' => $this->devise,
+            // Paiements réussis (reçu) : jamais le numéro de carte ni le téléphone complet.
+            'paiements' => $this->whenLoaded('paiements', fn () => $this->paiements
+                ->whereIn('statut', ['reussi', 'rembourse'])->values()
+                ->map(fn ($p) => [
+                    'reference' => $p->reference,
+                    'methode' => $p->methode,
+                    'methode_libelle' => MethodePaiement::tryFrom($p->methode)?->libelle() ?? $p->methode,
+                    'montant' => $p->montant,
+                    'statut' => $p->statut,
+                    'paye_le' => $p->paye_le?->toIso8601String(),
+                    'telephone' => PaiementController::masquer($p->telephone),
+                    'carte' => isset($p->donnees['fin']) ? trim(($p->donnees['marque'] ?? 'Carte').' •••• '.$p->donnees['fin']) : null,
+                    'simulation' => $p->fournisseur === 'simulation',
+                ])),
             'cree_le' => $this->created_at?->toIso8601String(),
         ];
     }

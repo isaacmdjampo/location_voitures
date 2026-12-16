@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AgenceController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PaiementController;
 use App\Http\Controllers\Api\ReferentielController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\VehiculeController;
@@ -38,6 +39,12 @@ Route::middleware('throttle:public')->group(function () {
 Route::post('/devis', [ReservationController::class, 'devis'])->middleware('throttle:devis');
 Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:reservations');
 Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:suivi');
+
+// --- Paiement (simulé tant que le vrai prestataire n'est pas branché) ---
+Route::middleware('throttle:paiements')->group(function () {
+    Route::post('/reservations/{reference}/paiements', [PaiementController::class, 'initier']);
+    Route::post('/paiements/{reference}/confirmer', [PaiementController::class, 'confirmer']);
+});
 
 // --- Comptes (session par cookie, voir AuthController) ---
 Route::prefix('auth')->group(function () {

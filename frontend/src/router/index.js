@@ -20,6 +20,7 @@ const userRoutes = [
   // Un seul parcours pour « Réserver » (date future) et « Louer aujourd'hui » (départ le jour même).
   { path: "/reservation/:id", name: "Reservation", component: () => import("../pages/reservation/Tunnel.vue"), meta: { titre: "Réserver" } },
   { path: "/louer/:id", name: "Louer", component: () => import("../pages/reservation/Tunnel.vue"), meta: { titre: "Louer aujourd'hui" } },
+  { path: "/ma-reservation/:reference/recu", name: "Recu", component: () => import("../pages/reservation/Recu.vue"), meta: { titre: "Reçu de paiement" } },
   { path: "/ma-reservation/:reference?", name: "MaReservation", component: () => import("../pages/reservation/MaReservation.vue"), meta: { titre: "Ma réservation" } },
 ];
 

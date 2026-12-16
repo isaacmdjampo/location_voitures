@@ -8,7 +8,18 @@ export const reservations = {
   creer: (donnees) => api.post("/reservations", donnees).then((r) => r.data),
   /** Suivi : le jeton du lien suffit sans compte. */
   suivre: (reference, token) =>
-    api.get(`/reservations/${encodeURIComponent(reference)}`, { headers: token ? { "X-Reservation-Token": token } : {} }).then((r) => r.data.data),
+    api.get(`/reservations/${encodeURIComponent(reference)}`, { headers: entete(token) }).then((r) => r.data.data),
+};
+
+const entete = (token) => (token ? { "X-Reservation-Token": token } : {});
+
+export const paiements = {
+  /** Lance la demande chez l'opérateur ; renvoie { message, paiement: { reference, etape, demo… } }. */
+  initier: (reference, token, donnees) =>
+    api.post(`/reservations/${encodeURIComponent(reference)}/paiements`, donnees, { headers: entete(token) }).then((r) => r.data),
+  /** Valide avec le code, la carte ou la confirmation sur téléphone ; renvoie { message, data: réservation }. */
+  confirmer: (paiement, token, saisie = {}) =>
+    api.post(`/paiements/${encodeURIComponent(paiement)}/confirmer`, saisie, { headers: entete(token) }).then((r) => r.data),
 };
 
 // --- Réservations récentes sur cet appareil (pour retrouver le lien de suivi sans compte) ---
