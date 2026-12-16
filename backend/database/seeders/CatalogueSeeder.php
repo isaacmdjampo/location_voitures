@@ -60,7 +60,9 @@ class CatalogueSeeder extends Seeder
                 'kilometrage' => $v['kilometrage'],
                 'description' => $v['description'],
                 'prix_jour' => $prix,
-                'caution' => match (true) { $prix < 40000 => 200000, $prix < 70000 => 300000, default => 500000 },
+                'caution' => match (true) {
+                    $prix < 40000 => 200000, $prix < 70000 => 300000, default => 500000
+                },
                 'km_inclus_jour' => $prix >= 90000 ? 300 : null,
                 'age_minimum' => $prix >= 90000 ? 25 : 21,
                 'permis_annees_min' => $prix >= 90000 ? 3 : 2,
@@ -76,6 +78,7 @@ class CatalogueSeeder extends Seeder
 
             $ids = collect($v['equipements'])->map(function (string $nomEquipement) {
                 $libelle = Str::ucfirst(trim($nomEquipement));
+
                 return Equipement::firstOrCreate(['slug' => Str::slug($libelle)], ['nom' => $libelle])->id;
             });
             $vehicule->equipements()->sync($ids);

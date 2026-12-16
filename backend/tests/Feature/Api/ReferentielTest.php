@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Avis;
+
 it('liste les agences actives avec leur nombre de véhicules', function () {
     $this->getJson('/api/agences')->assertOk()
         ->assertJsonCount(5, 'data')
@@ -15,7 +17,7 @@ it('liste les options, les assurances et les remises', function () {
 });
 
 it('publie uniquement les avis validés, avec la note moyenne', function () {
-    \App\Models\Avis::create(['auteur' => 'Spam', 'note' => 1, 'statut' => 'en_attente', 'commentaire' => 'non modéré']);
+    Avis::create(['auteur' => 'Spam', 'note' => 1, 'statut' => 'en_attente', 'commentaire' => 'non modéré']);
 
     $this->getJson('/api/avis')->assertOk()
         ->assertJsonCount(1, 'data')

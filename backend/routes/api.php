@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AgenceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ReferentielController;
+use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\VehiculeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,11 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::get('/remises', [ReferentielController::class, 'remises']);
     Route::get('/avis', [ReferentielController::class, 'avis']);
 });
+
+// --- Devis et réservations (avec ou sans compte) ---
+Route::post('/devis', [ReservationController::class, 'devis'])->middleware('throttle:60,1');
+Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:10,1');
+Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:30,1');
 
 // --- Comptes (session par cookie, voir AuthController) ---
 Route::prefix('auth')->group(function () {

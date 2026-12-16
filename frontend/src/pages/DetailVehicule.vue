@@ -40,8 +40,8 @@
           <p class="eyebrow">{{ v.categorie?.nom }} · {{ v.annee }}</p>
           <h1 class="summary__title">{{ v.nom }}</h1>
           <p v-if="v.nb_avis" class="summary__rating">★ {{ v.note_moyenne }} <span>· {{ v.nb_avis }} avis vérifié{{ v.nb_avis > 1 ? "s" : "" }}</span></p>
-          <p class="summary__price"><strong>{{ formatNombre(v.prix_jour) }}</strong> FCFA <span>/ jour</span></p>
-          <p v-if="v.chauffeur_disponible" class="summary__driver">Avec chauffeur : + {{ formatNombre(v.prix_chauffeur_jour) }} FCFA / jour</p>
+          <p class="summary__price"><strong>{{ montant(v.prix_jour) }}</strong> {{ symbole() }} <span>/ jour</span></p>
+          <p v-if="v.chauffeur_disponible" class="summary__driver">Avec chauffeur : + {{ formatPrix(v.prix_chauffeur_jour) }} / jour</p>
 
           <!-- Vérificateur de disponibilité -->
           <form class="booking" @submit.prevent="verifier">
@@ -57,7 +57,7 @@
             </button>
             <p v-if="dispo" class="booking__result" :class="dispo.disponible ? 'is-ok' : 'is-ko'" role="status">
               <span aria-hidden="true">{{ dispo.disponible ? "✓" : "✕" }}</span>{{ dispo.message }}
-              <template v-if="dispo.disponible"> {{ nbJours }} jour{{ nbJours > 1 ? "s" : "" }} · environ {{ formatNombre(nbJours * v.prix_jour) }} FCFA hors options.</template>
+              <template v-if="dispo.disponible"> {{ nbJours }} jour{{ nbJours > 1 ? "s" : "" }} · environ {{ formatPrix(nbJours * v.prix_jour) }} hors options.</template>
             </p>
             <p v-else-if="erreurDates" class="booking__result is-ko" role="alert"><span aria-hidden="true">✕</span>{{ erreurDates }}</p>
 
@@ -97,7 +97,7 @@
           <ul class="conditions">
             <li><strong>Âge minimum</strong><span>{{ v.age_minimum }} ans</span></li>
             <li><strong>Permis</strong><span>depuis au moins {{ v.permis_annees_min }} an{{ v.permis_annees_min > 1 ? "s" : "" }}</span></li>
-            <li><strong>Caution</strong><span>{{ formatNombre(v.caution) }} FCFA, restituée au retour</span></li>
+            <li><strong>Caution</strong><span>{{ formatPrix(v.caution) }}, restituée au retour</span></li>
             <li><strong>Kilométrage</strong><span>{{ v.km_inclus_jour ? `${v.km_inclus_jour} km inclus par jour` : "illimité" }}</span></li>
             <li v-if="config"><strong>Annulation</strong><span>gratuite jusqu'à {{ config.annulation_gratuite_heures }} h avant le départ</span></li>
           </ul>
@@ -145,7 +145,7 @@ import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import VehicleCard from "../components/VehicleCard.vue";
 import { catalogue, referentiel } from "../api/catalogue";
-import { formatNombre, libelle } from "../utils/format";
+import { formatPrix, libelle, montant, symbole } from "../utils/format";
 
 const route = useRoute();
 const router = useRouter();

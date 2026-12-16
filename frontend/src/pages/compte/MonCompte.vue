@@ -84,6 +84,7 @@ import { useRoute, useRouter } from "vue-router";
 import ChampMotDePasse from "../../components/compte/ChampMotDePasse.vue";
 import { useFormulaire } from "../../composables/useFormulaire";
 import { useAuthStore } from "../../stores/auth";
+import { changerDevise } from "../../utils/format";
 
 // Champ texte simple avec son erreur
 const Champ = defineComponent({
@@ -122,7 +123,7 @@ const membreDepuis = computed(() => (auth.user?.membre_depuis
 
 function enregistrerProfil() {
   const donnees = Object.fromEntries(Object.entries(infos).map(([k, v]) => [k, v === "" ? null : v]));
-  profil.soumettre(() => auth.majProfil(donnees));
+  profil.soumettre(() => auth.majProfil(donnees)).then((ok) => { if (ok) changerDevise(donnees.devise); });
 }
 
 async function changerMotDePasse() {

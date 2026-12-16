@@ -12,7 +12,7 @@
           <p class="vehicle-card__brand">{{ vehicule.categorie?.nom }} · {{ vehicule.annee }}</p>
           <h3><router-link :to="detailRoute">{{ vehicule.nom }}</router-link></h3>
         </div>
-        <p class="vehicle-card__price"><strong>{{ formatNombre(vehicule.prix_jour) }}</strong><span>FCFA / jour</span></p>
+        <p class="vehicle-card__price"><strong>{{ montant(vehicule.prix_jour) }}</strong><span>{{ symbole() }} / jour</span></p>
       </div>
 
       <dl class="vehicle-card__specs">
@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import { formatNombre, libelle } from "../utils/format";
+import { libelle, montant, symbole } from "../utils/format";
 
 export default {
   name: "VehicleCard",
@@ -56,7 +56,7 @@ export default {
       return Array.isArray(this.vehicule.equipements) ? this.vehicule.equipements.map((e) => (typeof e === "string" ? e : e.nom)) : [];
     },
   },
-  methods: { formatNombre, libelle },
+  methods: { libelle, montant, symbole },
 };
 </script>
 

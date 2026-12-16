@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ModeReservation;
 use App\Enums\StatutPaiement;
 use App\Enums\StatutReservation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,9 +21,9 @@ class Reservation extends Model
         'mode', 'user_id', 'vehicule_id', 'agence_depart_id', 'agence_retour_id', 'debut', 'fin',
         'livraison', 'adresse_livraison', 'recuperation', 'adresse_recuperation', 'avec_chauffeur',
         'assurance_id', 'code_promo_id',
-        'client_prenom', 'client_nom', 'client_email', 'client_telephone', 'client_date_naissance', 'permis_numero',
+        'client_prenom', 'client_nom', 'client_email', 'client_telephone', 'client_date_naissance', 'permis_numero', 'permis_obtenu_le',
         'nb_jours', 'prix_jour', 'sous_total_location', 'remise_duree', 'total_extras', 'total_assurance',
-        'total_chauffeur', 'frais_livraison', 'frais_retour', 'remise_promo', 'total', 'caution', 'devise',
+        'total_chauffeur', 'frais_livraison', 'frais_retour', 'remise_promo', 'total', 'caution', 'km_inclus', 'devise', 'expire_le',
         'statut', 'statut_paiement', 'notes_client', 'notes_internes', 'motif_annulation',
         'confirmee_le', 'annulee_le', 'prise_en_charge_le', 'restituee_le',
     ];
@@ -39,6 +40,8 @@ class Reservation extends Model
             'debut' => 'datetime',
             'fin' => 'datetime',
             'client_date_naissance' => 'date',
+            'permis_obtenu_le' => 'date',
+            'expire_le' => 'datetime',
             'livraison' => 'boolean',
             'recuperation' => 'boolean',
             'avec_chauffeur' => 'boolean',
@@ -70,6 +73,19 @@ class Reservation extends Model
         } while (static::withTrashed()->where('reference', $reference)->exists());
 
         return $reference;
+    }
+
+    /**
+     * Réservations qui occupent le véhicule : confirmées ou en cours, et celles en attente de paiement
+     * dont l'échéance n'est pas passée (une réservation abandonnée libère la voiture d'elle-même).
+     */
+    public function scopeBloquantes(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereIn('statut', [StatutReservation::Confirmee->value, StatutReservation::EnCours->value])
+            ->orWhere(fn (Builder $q) => $q
+                ->where('statut', StatutReservation::EnAttente->value)
+                ->where(fn (Builder $q) => $q->whereNull('expire_le')->orWhere('expire_le', '>', now()))));
     }
 
     public function user(): BelongsTo

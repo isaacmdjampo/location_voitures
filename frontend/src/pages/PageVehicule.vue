@@ -85,7 +85,7 @@
           </label>
 
           <label class="filters__group range">
-            <span>Budget maximum <strong>{{ saisie.prix_max ? `${formatNombre(saisie.prix_max)} FCFA / jour` : "aucun" }}</strong></span>
+            <span>Budget maximum <strong>{{ saisie.prix_max ? `${formatPrix(saisie.prix_max)} / jour` : "aucun" }}</strong></span>
             <input v-model.number="saisie.prix_max" type="range" :min="facettes.prix.min" :max="facettes.prix.max" step="1000" @change="appliquer" />
           </label>
 
@@ -163,7 +163,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router";
 import VehicleCard from "../components/VehicleCard.vue";
 import { catalogue, referentiel } from "../api/catalogue";
-import { dateCourte, formatNombre, libelle } from "../utils/format";
+import { dateCourte, formatPrix, libelle } from "../utils/format";
 
 const route = useRoute();
 const router = useRouter();

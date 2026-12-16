@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\StatutReservation;
 use App\Enums\StatutVehicule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -117,7 +116,7 @@ class Vehicule extends Model
     {
         return $query
             ->whereDoesntHave('reservations', fn (Builder $r) => $r
-                ->whereIn('statut', StatutReservation::bloquants())
+                ->bloquantes()
                 ->where('debut', '<', $fin)
                 ->where('fin', '>', $debut))
             ->whereDoesntHave('blocages', fn (Builder $b) => $b
@@ -128,7 +127,7 @@ class Vehicule extends Model
     public function estLibreEntre(\DateTimeInterface|string $debut, \DateTimeInterface|string $fin, ?int $saufReservationId = null): bool
     {
         $occupe = $this->reservations()
-            ->whereIn('statut', StatutReservation::bloquants())
+            ->bloquantes()
             ->when($saufReservationId, fn (Builder $q) => $q->whereKeyNot($saufReservationId))
             ->where('debut', '<', $fin)
             ->where('fin', '>', $debut)

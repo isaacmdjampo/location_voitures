@@ -22,6 +22,9 @@
             <svg v-if="theme === 'dark'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
             <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z" /></svg>
           </button>
+          <button type="button" class="pref-toggle" :aria-label="devise === 'EUR' ? 'Prix affichés en euros. Afficher en francs CFA' : 'Prix affichés en francs CFA. Afficher en euros'" :title="devise === 'EUR' ? 'Prix indicatifs en euros (1 € = 655,957 FCFA). Paiement en FCFA.' : 'Afficher les prix en euros'" @click="changerDevise(devise === 'EUR' ? 'XOF' : 'EUR')">
+            <Transition name="pref-swap" mode="out-in"><span :key="devise" :class="{ 'is-symbol': devise === 'EUR' }">{{ devise === "EUR" ? "€" : "FCFA" }}</span></Transition>
+          </button>
           <router-link :to="auth.connecte ? (auth.estAdmin ? '/admin' : '/compte') : { name: 'Connexion' }" class="account-link" :class="{ 'is-in': auth.connecte }" :aria-label="auth.connecte ? `Mon espace (${auth.user.prenom})` : 'Se connecter'" :title="auth.connecte ? 'Mon espace' : 'Se connecter'">
             <span v-if="auth.connecte" aria-hidden="true">{{ auth.initiales }}</span>
             <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20.5c1.2-3.8 4.1-5.6 7.5-5.6s6.3 1.8 7.5 5.6" /></svg>
@@ -111,6 +114,7 @@ import SitePreloader from "./components/motion/SitePreloader.vue";
 import CustomCursor from "./components/motion/CustomCursor.vue";
 import { theme, toggleTheme } from "./theme";
 import { useAuthStore } from "./stores/auth";
+import { changerDevise, devise, deviseParDefaut } from "./utils/format";
 import {
   ScrollTrigger, createPageMotion, gsap, initSmoothScroll, magnetic, prefersReducedMotion,
   scrollToTop, startScroll, stopScroll, whenReady,
@@ -141,6 +145,7 @@ const menuOpen = ref(false);
 
 const auth = useAuthStore();
 auth.charger(); // vérifie la session en arrière-plan (icône du compte dans le header)
+watch(() => auth.user?.devise, deviseParDefaut, { immediate: true });
 const isAdmin = computed(() => route.path.startsWith("/admin") && route.name !== "AdminLogin");
 const isPublicTheme = computed(() => !route.path.startsWith("/admin"));
 const mainPadding = computed(() => {
@@ -387,6 +392,30 @@ onBeforeUnmount(() => {
 .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .theme-toggle svg circle { fill: currentColor; stroke: none; }
 
+/* Bouton de préférence (devise ; la langue suivra le même modèle) */
+.pref-toggle {
+  display: grid;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 0.55rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: border-color 300ms ease, color 300ms ease;
+}
+.pref-toggle:hover { border-color: var(--accent); color: var(--accent-text); }
+.pref-toggle span { display: block; }
+.pref-toggle .is-symbol { font-size: 1.05rem; letter-spacing: 0; }
+.pref-swap-enter-active, .pref-swap-leave-active { transition: transform 220ms var(--ease-out), opacity 220ms ease; }
+.pref-swap-enter-from { transform: translateY(70%); opacity: 0; }
+.pref-swap-leave-to { transform: translateY(-70%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pref-swap-enter-active, .pref-swap-leave-active { transition: none; } }
+
 .account-link {
   display: grid;
   width: 46px;
@@ -431,6 +460,18 @@ onBeforeUnmount(() => {
 
 @media (max-width: 480px) {
   .site-header__cta { display: none; }
+  /* Logo + 4 boutons ronds doivent tenir sur un téléphone de 360 px */
+  .site-header__inner { gap: 0.6rem; }
+  .site-logo { font-size: 1.3rem; }
+  .site-header__actions { gap: 0.4rem; }
+  .theme-toggle, .account-link, .site-burger { width: 42px; height: 42px; }
+  .pref-toggle { min-width: 42px; height: 42px; padding: 0 0.4rem; }
+}
+@media (max-width: 359px) {
+  .site-logo { font-size: 1.1rem; }
+  .site-header__actions { gap: 0.3rem; }
+  .theme-toggle, .account-link, .site-burger { width: 36px; height: 36px; }
+  .pref-toggle { min-width: 36px; height: 36px; padding: 0 0.3rem; font-size: 0.62rem; }
 }
 
 /* Menu plein écran */

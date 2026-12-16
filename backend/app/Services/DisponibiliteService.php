@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\ModeReservation;
-use App\Enums\StatutReservation;
 use App\Models\Parametre;
 use App\Models\Vehicule;
 use Illuminate\Support\Carbon;
@@ -77,7 +76,7 @@ class DisponibiliteService
     public function periodesOccupees(Vehicule $vehicule, Carbon $de, Carbon $a): Collection
     {
         $reservations = $vehicule->reservations()
-            ->whereIn('statut', StatutReservation::bloquants())
+            ->bloquantes()
             ->where('debut', '<', $a)->where('fin', '>', $de)
             ->get(['debut', 'fin'])
             ->map(fn ($r) => ['debut' => $r->debut, 'fin' => $r->fin, 'type' => 'reserve']);

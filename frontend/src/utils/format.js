@@ -1,16 +1,58 @@
 // Mise en forme des montants, dates et libellés.
+import { ref } from "vue";
 
-const TAUX_EUR = 655.957; // parité fixe FCFA / euro
+export const TAUX_EUR = 655.957; // parité fixe FCFA / euro
+const CLE_DEVISE = "locavia-devise";
 
 const fcfa = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const normaliser = (d) => (d === "EUR" ? "EUR" : "XOF");
 
-/** 35000 → « 35 000 FCFA » (ou « 53 € » si devise EUR). */
-export function formatPrix(montant, devise = "XOF") {
+function deviseEnregistree() {
+  try {
+    const d = localStorage.getItem(CLE_DEVISE);
+    return d === "EUR" || d === "XOF" ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Devise d'affichage choisie par le visiteur (« XOF » ou « EUR »), partagée par tout le site :
+ * tout gabarit qui affiche un prix avec formatPrix / montant / symbole se met à jour quand elle change.
+ * Les montants restent calculés et payés en FCFA ; l'euro est une conversion indicative.
+ */
+export const devise = ref(deviseEnregistree() || "XOF");
+
+export function changerDevise(nouvelle) {
+  devise.value = normaliser(nouvelle);
+  try {
+    localStorage.setItem(CLE_DEVISE, devise.value);
+  } catch {
+    /* navigation privée : le choix vaut pour la visite */
+  }
+}
+
+/** Préférence du compte, appliquée seulement si le visiteur n'a rien choisi sur cet appareil. */
+export function deviseParDefaut(d) {
+  if (d && !deviseEnregistree()) devise.value = normaliser(d);
+}
+
+/** 35000 → « 35 000 FCFA » ou « 53 € » selon la devise choisie. */
+export function formatPrix(montant, d = devise.value) {
   const n = Number(montant) || 0;
-  if (devise === "EUR") return eur.format(n / TAUX_EUR);
+  if (d === "EUR") return eur.format(n / TAUX_EUR);
   return `${fcfa.format(n)} FCFA`;
 }
+
+/** Montant sans unité dans la devise choisie : 35000 → « 35 000 » ou « 53 ». */
+export function montant(valeur, d = devise.value) {
+  const n = Number(valeur) || 0;
+  return fcfa.format(d === "EUR" ? n / TAUX_EUR : n);
+}
+
+/** Unité de la devise choisie : « FCFA » ou « € ». */
+export const symbole = (d = devise.value) => (d === "EUR" ? "€" : "FCFA");
 
 /** Nombre seul, sans devise : 35000 → « 35 000 ». */
 export const formatNombre = (n) => fcfa.format(Number(n) || 0);

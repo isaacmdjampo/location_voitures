@@ -80,7 +80,7 @@
             <span class="fleet-card__index">{{ String(index + 1).padStart(2, "0") }}</span>
             <span v-if="vehicule" class="fleet-card__name"><strong>{{ vehicule.nom }}</strong><small>{{ vehicule.categorie?.nom }} · {{ libelle(vehicule.carburant) }} · {{ libelle(vehicule.transmission) }}</small></span>
             <span v-else class="fleet-card__name"><strong>Chargement…</strong><small>&nbsp;</small></span>
-            <span v-if="vehicule" class="fleet-card__price">{{ formatNombre(vehicule.prix_jour) }} <small>FCFA / jour</small></span>
+            <span v-if="vehicule" class="fleet-card__price">{{ montant(vehicule.prix_jour) }} <small>{{ symbole() }} / jour</small></span>
           </div>
         </component>
         <router-link to="/vehicules" class="fleet-card fleet-card--more" data-cursor="Tout voir">
@@ -147,7 +147,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { catalogue, referentiel } from "../api/catalogue";
-import { formatNombre, libelle, versApi } from "../utils/format";
+import { libelle, montant, symbole, versApi } from "../utils/format";
 import { ScrollTrigger, gsap, whenReady } from "../motion";
 
 // ------------------------------------------------------------- Réglages
