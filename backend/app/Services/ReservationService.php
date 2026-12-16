@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\StatutPaiement;
 use App\Enums\StatutReservation;
+use App\Mail\ReservationEnregistree;
+use App\Mail\ReservationExpiree;
 use App\Models\CodePromo;
 use App\Models\Parametre;
 use App\Models\Reservation;
@@ -21,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ReservationService
 {
-    public function __construct(private TarificationService $tarification) {}
+    public function __construct(private TarificationService $tarification, private EmailsReservation $emails) {}
 
     /**
      * @param  array  $donnees  données validées par ReservationRequest
@@ -33,7 +35,7 @@ class ReservationService
         $debut = Carbon::parse($donnees['debut']);
         $fin = Carbon::parse($donnees['fin']);
 
-        return DB::transaction(function () use ($vehicule, $donnees, $user, $debut, $fin) {
+        $reservation = DB::transaction(function () use ($vehicule, $donnees, $user, $debut, $fin) {
             $vehicule = Vehicule::whereKey($vehicule->id)->lockForUpdate()->firstOrFail();
 
             $devis = $this->tarification->devis($vehicule, $debut, $fin, $donnees);
@@ -106,6 +108,10 @@ class ReservationService
 
             return $reservation;
         });
+
+        $this->emails->envoyer($reservation, new ReservationEnregistree($reservation));
+
+        return $reservation;
     }
 
     /** Conditions du conducteur (inutiles quand un chauffeur Locavia conduit). */
@@ -134,15 +140,37 @@ class ReservationService
     /** Libère les véhicules des réservations non payées dans le délai. Retourne le nombre annulé. */
     public function expirerImpayees(): int
     {
-        return Reservation::where('statut', StatutReservation::EnAttente->value)
+        $ids = Reservation::where('statut', StatutReservation::EnAttente->value)
             ->where('statut_paiement', StatutPaiement::NonPaye->value)
             ->whereNotNull('expire_le')
             ->where('expire_le', '<=', now())
-            ->update([
-                'statut' => StatutReservation::Annulee->value,
-                'annulee_le' => now(),
-                'motif_annulation' => Reservation::MOTIF_EXPIRATION,
-                'updated_at' => now(),
-            ]);
+            ->pluck('id');
+
+        $annulees = 0;
+        foreach ($ids as $id) {
+            // Verrou : un paiement qui arrive au même instant passe avant ou après, jamais entre les deux.
+            $reservation = DB::transaction(function () use ($id) {
+                $r = Reservation::whereKey($id)->lockForUpdate()->first();
+                if (! $r || $r->statut !== StatutReservation::EnAttente || $r->statut_paiement !== StatutPaiement::NonPaye || $r->expire_le?->isFuture()) {
+                    return null;
+                }
+                $r->update([
+                    'statut' => StatutReservation::Annulee,
+                    'annulee_le' => now(),
+                    'motif_annulation' => Reservation::MOTIF_EXPIRATION,
+                ]);
+
+                return $r;
+            });
+
+            if ($reservation) {
+                $annulees++;
+                if ($reservation->debut->isFuture()) {
+                    $this->emails->envoyer($reservation, new ReservationExpiree($reservation));
+                }
+            }
+        }
+
+        return $annulees;
     }
 }

@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
+use App\Mail\MessageLocavia;
 use App\Paiements\Passerelle;
 use App\Paiements\PasserelleSimulation;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -37,13 +37,14 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing($lienReinitialisation);
 
         // Attention : ici Laravel transmet le jeton, pas l'URL.
-        ResetPassword::toMailUsing(fn ($notifiable, string $token) => (new MailMessage)
-            ->subject('Réinitialisez votre mot de passe Locavia')
-            ->greeting("Bonjour {$notifiable->prenom},")
-            ->line('Vous avez demandé à changer votre mot de passe.')
-            ->action('Choisir un nouveau mot de passe', $lienReinitialisation($notifiable, $token))
-            ->line('Ce lien est valable 60 minutes. Si vous n\'êtes pas à l\'origine de cette demande, ignorez simplement cet e-mail.')
-            ->salutation('L\'équipe Locavia'));
+        ResetPassword::toMailUsing(fn ($notifiable, string $token) => MessageLocavia::notification('Réinitialisez votre mot de passe Locavia', [
+            'preheader' => 'Choisissez un nouveau mot de passe (lien valable 60 minutes).',
+            'eyebrow' => 'Mot de passe',
+            'titre' => 'Nouveau mot de passe',
+            'intro' => ["Bonjour {$notifiable->prenom},", 'Vous avez demandé à changer votre mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.'],
+            'bouton' => ['libelle' => 'Choisir un nouveau mot de passe', 'url' => $lienReinitialisation($notifiable, $token)],
+            'note' => 'Ce lien est valable 60 minutes. Si vous n\'êtes pas à l\'origine de cette demande, ignorez simplement cet e-mail : votre mot de passe actuel reste valable.',
+        ]));
 
         // URL signée relative : elle reste valide quel que soit le domaine par lequel l'API est appelée.
         VerifyEmail::createUrlUsing(function ($notifiable) use ($frontend) {
@@ -55,13 +56,14 @@ class AppServiceProvider extends ServiceProvider
             return $frontend.'/email/confirmer?'.http_build_query(['lien' => $lien]);
         });
 
-        VerifyEmail::toMailUsing(fn ($notifiable, string $url) => (new MailMessage)
-            ->subject('Confirmez votre adresse e-mail')
-            ->greeting("Bienvenue {$notifiable->prenom} !")
-            ->line('Merci d\'avoir créé votre compte Locavia. Confirmez votre adresse pour retrouver toutes vos réservations dans votre espace.')
-            ->action('Confirmer mon adresse', $url)
-            ->line('Ce lien est valable 60 minutes.')
-            ->salutation('L\'équipe Locavia'));
+        VerifyEmail::toMailUsing(fn ($notifiable, string $url) => MessageLocavia::notification('Confirmez votre adresse e-mail', [
+            'preheader' => 'Un clic pour activer votre compte Locavia.',
+            'eyebrow' => 'Bienvenue',
+            'titre' => "Bienvenue {$notifiable->prenom} !",
+            'intro' => ['Merci d\'avoir créé votre compte Locavia. Confirmez votre adresse pour retrouver toutes vos réservations dans votre espace, y compris celles faites sans compte.'],
+            'bouton' => ['libelle' => 'Confirmer mon adresse', 'url' => $url],
+            'note' => 'Ce lien est valable 60 minutes. Vous n\'avez pas créé de compte ? Ignorez cet e-mail.',
+        ]));
     }
 
     /**
@@ -78,6 +80,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('paiements', fn (Request $r) => Limit::perMinute(15)->by($ip($r)));
         RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(30)->by($ip($r)));
         RateLimiter::for('comptes', fn (Request $r) => Limit::perMinute(10)->by($ip($r)));
+        // Retrouver ses réservations : par IP et par adresse, pour qu'on ne puisse pas inonder une boîte mail.
+        RateLimiter::for('retrouver', fn (Request $r) => [
+            Limit::perMinutes(10, 5)->by('ip:'.$ip($r)),
+            Limit::perHour(3)->by('email:'.mb_strtolower((string) $r->input('email'))),
+        ]);
         RateLimiter::for('renvoi-email', fn (Request $r) => Limit::perMinutes(10, 3)->by($r->user()?->id ?: $ip($r)));
     }
 }

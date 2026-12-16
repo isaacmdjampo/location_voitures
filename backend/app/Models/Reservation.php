@@ -45,6 +45,8 @@ class Reservation extends Model
             'client_date_naissance' => 'date',
             'permis_obtenu_le' => 'date',
             'expire_le' => 'datetime',
+            'rappel_paiement_le' => 'datetime',
+            'rappel_depart_le' => 'datetime',
             'livraison' => 'boolean',
             'recuperation' => 'boolean',
             'avec_chauffeur' => 'boolean',

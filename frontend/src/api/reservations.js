@@ -9,6 +9,8 @@ export const reservations = {
   /** Suivi : le jeton du lien suffit sans compte. */
   suivre: (reference, token) =>
     api.get(`/reservations/${encodeURIComponent(reference)}`, { headers: entete(token) }).then((r) => r.data.data),
+  /** « J'ai perdu mon lien » : le serveur renvoie les liens par e-mail (même réponse si l'adresse est inconnue). */
+  retrouver: (email) => api.post("/reservations/retrouver", { email }).then((r) => r.data),
 };
 
 const entete = (token) => (token ? { "X-Reservation-Token": token } : {});

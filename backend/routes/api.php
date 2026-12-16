@@ -38,6 +38,8 @@ Route::middleware('throttle:public')->group(function () {
 // --- Devis et réservations (avec ou sans compte) ---
 Route::post('/devis', [ReservationController::class, 'devis'])->middleware('throttle:devis');
 Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:reservations');
+// Avant la route {reference} : « retrouver » n'est pas une référence.
+Route::post('/reservations/retrouver', [ReservationController::class, 'retrouver'])->middleware('throttle:retrouver');
 Route::get('/reservations/{reference}', [ReservationController::class, 'show'])->middleware('throttle:suivi');
 
 // --- Paiement (simulé tant que le vrai prestataire n'est pas branché) ---

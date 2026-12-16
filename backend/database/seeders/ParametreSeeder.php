@@ -22,6 +22,8 @@ class ParametreSeeder extends Seeder
             ['livraison_delai_min_minutes', '120', 'int', 'Livraison à une adresse : délai minimum avant la remise du véhicule'],
             ['tolerance_retour_minutes', '59', 'int', 'Retard toléré avant de compter un jour de plus'],
             ['paiement_delai_minutes', '30', 'int', 'Délai pour payer avant que le véhicule soit libéré'],
+            ['rappel_paiement_minutes', '10', 'int', 'Rappel par e-mail N minutes avant la fin du délai de paiement'],
+            ['rappel_depart_heures', '24', 'int', 'Rappel par e-mail N heures avant le départ'],
             ['heure_ouverture', '07:00', 'string', 'Ouverture des agences'],
             ['heure_fermeture', '21:00', 'string', 'Fermeture des agences'],
             ['age_minimum_conducteur', '21', 'int', 'Âge minimum du conducteur'],

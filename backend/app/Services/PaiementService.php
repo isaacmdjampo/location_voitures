@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\MethodePaiement;
 use App\Enums\StatutPaiement;
 use App\Enums\StatutReservation;
+use App\Mail\ReservationConfirmee;
 use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\Vehicule;
@@ -24,7 +25,7 @@ class PaiementService
 {
     public const TENTATIVES_MAX = 3;
 
-    public function __construct(private Passerelle $passerelle, private DisponibiliteService $disponibilite) {}
+    public function __construct(private Passerelle $passerelle, private DisponibiliteService $disponibilite, private EmailsReservation $emails) {}
 
     public function passerelle(): Passerelle
     {
@@ -113,6 +114,8 @@ class PaiementService
         if ($erreur) {
             throw ValidationException::withMessages($erreur);
         }
+
+        $this->emails->envoyer($reservation, new ReservationConfirmee($reservation));
 
         return $reservation;
     }

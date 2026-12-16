@@ -16,7 +16,27 @@
         </li>
       </ul>
       <p v-else class="info">Aucune réservation sur cet appareil pour l'instant.</p>
-      <router-link :to="{ name: 'PageVehicules' }" class="btn btn-primary">Choisir une voiture <span class="btn-arrow" aria-hidden="true">→</span></router-link>
+
+      <!-- Lien perdu : renvoi par e-mail (la réponse est la même que l'adresse soit connue ou non) -->
+      <form class="retrouver" novalidate @submit.prevent="envoyerLiens">
+        <div class="retrouver__texte">
+          <h2>Vous avez perdu le lien ?</h2>
+          <p>Indiquez l'adresse e-mail utilisée pour réserver : nous vous renvoyons les liens de vos réservations des 3 derniers mois.</p>
+        </div>
+        <Transition name="retrouver" mode="out-in">
+          <p v-if="liensEnvoyes" key="ok" class="form-alert form-alert--success retrouver__ok" role="status">{{ liensEnvoyes }}</p>
+          <div v-else key="form" class="retrouver__champ">
+            <label class="form-field" :class="{ 'has-error': erreurLiens }">
+              <span>Adresse e-mail</span>
+              <input v-model.trim="emailLiens" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.com" @input="erreurLiens = ''" />
+              <span v-if="erreurLiens" class="form-field__error" role="alert">{{ erreurLiens }}</span>
+            </label>
+            <button type="submit" class="btn btn-primary" :disabled="envoiLiens">{{ envoiLiens ? "Envoi…" : "Recevoir mes liens" }}</button>
+          </div>
+        </Transition>
+      </form>
+
+      <router-link :to="{ name: 'PageVehicules' }" class="btn btn-ghost">Choisir une voiture <span class="btn-arrow" aria-hidden="true">→</span></router-link>
     </template>
 
     <div v-else-if="chargement" class="suivi__squelette" aria-busy="true" aria-label="Chargement de la réservation">
@@ -42,6 +62,8 @@
           <strong>{{ r.reference }}</strong>
           <button type="button" class="form-link" @click="copier(r.reference, 'reference')">{{ copie === "reference" ? "Copiée ✓" : "Copier" }}</button>
         </div>
+        <p v-if="nouveau && !vientDePayer" class="suivi__email">Le lien de suivi a aussi été envoyé à <strong>{{ r.conducteur?.email }}</strong>.</p>
+        <p v-else-if="vientDePayer" class="suivi__email">La confirmation et l'invitation d'agenda arrivent par e-mail à <strong>{{ r.conducteur?.email }}</strong>.</p>
       </header>
 
       <!-- Paiement à faire avant l'échéance -->
@@ -261,12 +283,52 @@ function agenda() {
 }
 
 const imprimer = () => window.print();
+
+// --- Retrouver ses réservations par e-mail ---
+const emailLiens = ref(auth.user?.email || "");
+const erreurLiens = ref("");
+const liensEnvoyes = ref("");
+const envoiLiens = ref(false);
+watch(() => auth.user?.email, (email) => { if (email && !emailLiens.value) emailLiens.value = email; });
+
+async function envoyerLiens() {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLiens.value)) {
+    erreurLiens.value = "Indiquez une adresse e-mail valide.";
+    return;
+  }
+  envoiLiens.value = true;
+  try {
+    liensEnvoyes.value = (await reservations.retrouver(emailLiens.value)).message;
+  } catch (e) {
+    erreurLiens.value = e.champs?.email?.[0] || e.message || "L'envoi n'a pas abouti. Réessayez.";
+  } finally {
+    envoiLiens.value = false;
+  }
+}
 </script>
 
 <style scoped>
 .suivi { display: grid; gap: 1.6rem; width: min(1180px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: clamp(7rem, 12vw, 9rem) 0 6rem; }
 .suivi__titre { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.02; letter-spacing: -0.03em; }
 .suivi__intro { max-width: 60ch; color: var(--muted); line-height: 1.6; }
+.suivi > .btn { justify-self: start; }
+.suivi__email { color: var(--muted); font-size: 0.95rem; }
+.suivi__email strong { color: var(--text); }
+
+.retrouver { display: grid; grid-template-columns: 1fr 1.1fr; gap: 1.5rem 2.5rem; align-items: end; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.retrouver h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.15; }
+.retrouver__texte p { margin-top: 0.5rem; color: var(--muted); line-height: 1.55; }
+.retrouver__champ { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem; align-items: end; }
+.retrouver__ok { margin: 0; }
+.retrouver-enter-active, .retrouver-leave-active { transition: opacity 250ms ease, transform 250ms var(--ease-out); }
+.retrouver-enter-from { opacity: 0; transform: translateY(8px); }
+.retrouver-leave-to { opacity: 0; }
+@media (max-width: 760px) {
+  .retrouver, .retrouver__champ { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .retrouver-enter-active, .retrouver-leave-active { transition: none; }
+}
 .suivi__etat { display: grid; gap: 1.2rem; min-height: 45vh; align-content: center; }
 .suivi__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
